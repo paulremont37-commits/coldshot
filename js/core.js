@@ -239,7 +239,7 @@ const BCOL = [['#0a0e12', '#F3F6F8', '#FF3D2E'], ['#F3F6F8', '#0a0e12', '#2F6FE4
 function boards(path, o = {}) { // panneaux publicitaires le long d'un chemin [[x,y,z,yaw]]
   const g = new T.Group(), h = o.h || .9, w = o.w || 4, geo = new T.BoxGeometry(w, h, .08); const back = mat(0x1b2129, { roughness: .9 });
   const fm = BANNERS.map((b, k) => new T.MeshStandardMaterial({ map: bannerTex(b[0], b[1], ...BCOL[k]), roughness: .6 }));
-  path.forEach((p, i) => { const k = (i + (o.off || 0)) % BANNERS.length; const m = new T.Mesh(geo, [back, back, back, back, fm[k], o.both ? fm[(k + 3) % fm.length] : back]); m.position.set(p[0], p[1] + h / 2 + (o.y || 0), p[2]); m.rotation.y = p[3]; m.castShadow = true; m.receiveShadow = true; g.add(m); });
+  path.forEach((p, i) => { const k = (i + (o.off || 0)) % BANNERS.length; const m = new T.Mesh(geo, [back, back, back, back, fm[k], o.both ? fm[(k + 3) % fm.length] : back]); m.position.set(p[0], p[1] + h / 2 + (o.y || 0), p[2]); m.rotation.y = p[3]; m.receiveShadow = true; g.add(m); });
   return g;
 }
 // drapeau qui flotte (plan découpé, animé dans le shader)
@@ -314,7 +314,7 @@ function athlete(o = {}) {
   });
   const tor = G(); tor.position.y = .06; tor.rotation.order = 'YXZ'; pel.add(tor);
   { const b = new Builder(); b.add(torsoGeo(bulky), suit, 0, 0, 0, 0, 0, 0, 1, 1, .72); for (const sd of [1, -1]) b.add(new T.BoxGeometry(.02, .5, .16), acc, sd * .168 * bulky, .3, 0, 0, 0, sd * .05); b.add(new T.BoxGeometry(.3 * bulky, .04, .2), acc2, 0, .5, 0, 0, 0, 0, 1, 1, .9); b.add(limbGeo(.052, .056, .1, 0), skin, 0, .7, 0);
-    if (kit === 'skimo') { b.box(.28, .38, .13, 0x2a3138, 0, .38, -.19); b.box(.24, .08, .1, acc2, 0, .58, -.19); }
+    if (kit === 'skimo') { b.box(.25, .34, .11, 0x3a434d, 0, .38, -.18); b.box(.22, .07, .09, acc2, 0, .56, -.18); }
     if (kit === 'hockey') { b.add(lathe('hshoulder', [[0, -.05], [.27, -.02], [.28, .06], [.2, .14], [0, .15]], 16), suit, 0, .48, 0, 0, 0, 0, 1, 1, .7); }
     put(tor, b); }
   if (!ghost) { const bt = bibTex(o.num, U.hex(acc2)), bm = new T.MeshStandardMaterial({ map: bt, roughness: .8, polygonOffset: true, polygonOffsetFactor: -1 }); const bg = new T.PlaneGeometry(.22, .24); if (kit !== 'hockey') { const f = new T.Mesh(bg, bm); f.position.set(0, .37, .128); f.rotation.x = -.08; tor.add(f); } const bk = new T.Mesh(bg, bm); bk.position.set(0, .38, kit === 'hockey' ? -.2 : -.126); bk.rotation.y = Math.PI; tor.add(bk); }
@@ -536,6 +536,7 @@ function frame(now) {
     if (session.focus) focus.copy(session.focus);
   } else if (!session && menuScene) { menuScene(rdt); input.endFrame(); }
   else input.endFrame();
+  if (session && session.noRender) return; // jeu en iframe : la scène 3D principale ne tourne pas pour rien
   env.update(rdt, session && session.focus ? focus : camRig.look);
   for (const m of mirrors) m.render();
   R.render(scene, cam);

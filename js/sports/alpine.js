@@ -189,7 +189,7 @@ export default {
     { const tp = [], r = U.rng(cfg.seed + 5); for (let z = -50; z < S.L + 160; z += 4.5) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const u = S.halfW(z) + 7 + r() * 95 + k * 12; if (r() < .55) { const x = S.xc(z) + sd * u; tp.push([x, S.h(x, z), z, .9 + r() * 1.2]); } } W.add(C.forest(tp, { shadow: false })); }
     if (D0.nets || kind === 'combine') for (const sd of [-1, 1]) { const pts = []; for (let z = 10; z < S.L - 40; z += 6) { const x = S.xc(z) + sd * (S.halfW(z) + 2.6); pts.push([x, S.h(x, z) - .1, z]); } W.add(netAlong(C, pts, 2.6)); }
     // départ
-    { const B = new C.Builder(); const y = S.h(0, -16); B.box(8, 3.4, .3, 0x1b2129, 0, y + 1.8, -19); B.box(8.6, .3, 6.6, 0x0a0e12, 0, y + 3.6, -16); for (const sd of [-1, 1]) B.box(.3, 3.4, 6, 0x1b2129, sd * 4, y + 1.8, -16); for (const sd of [-1, 1]) { B.box(.12, 1, .12, 0x0a0e12, sd * .95, S.h(sd * .95, -.2) + .5, -.2); } B.box(1.9, .05, .05, 0xFF3D2E, 0, S.h(0, -.2) + .55, -.2); const m = B.mesh(); m.castShadow = m.receiveShadow = true; W.add(m); }
+    { const B = new C.Builder(); const y = S.h(0, -16); B.box(8, 3.4, .3, 0x1b2129, 0, y + 1.8, -19); B.box(8.6, .3, 6.6, 0x0a0e12, 0, y + 3.6, -16); for (const sd of [-1, 1]) B.box(.3, 3.4, 6, 0x1b2129, sd * 4, y + 1.8, -16); for (const sd of [-1, 1]) { B.box(.06, .75, .06, 0x8d98a3, sd * 1.05, S.h(sd * 1.05, -.2) + .37, -.2); } B.box(2.1, .03, .03, 0xFF3D2E, 0, S.h(0, -.2) + .45, -.2); const m = B.mesh(); m.castShadow = m.receiveShadow = true; W.add(m); }
     // arrivée : arche, tribunes, écran, drapeaux, panneaux
     const fz = S.L, fxc = S.xc(fz), fy = S.h(fxc, fz);
     const ar = arch(C, S.halfW(fz) * 2 + 2, 6.5); ar.position.set(fxc, fy, fz); W.add(ar);

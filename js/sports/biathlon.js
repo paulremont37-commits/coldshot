@@ -17,7 +17,7 @@ export default {
     function close() { removeEventListener('message', onMsg); wrap.hidden = true; fr.src = 'about:blank'; }
     addEventListener('message', onMsg);
     return {
-      controls: [], noPause: true, noAutoPause: true,
+      controls: [], noPause: true, noAutoPause: true, noRender: true,
       begin() { wrap.hidden = false; fr.src = 'biathlon.html?' + q.toString(); $('#hud').hidden = true; },
       update() { }, frame() { },
       dispose() { if (!done) close(); },

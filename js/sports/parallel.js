@@ -26,7 +26,7 @@ export default {
     const ar = arch(C, 30, 6, 'ARRIVÉE'); ar.position.set(0, S.h(0, L), L); W.add(ar);
     for (const sd of [-1, 1]) W.add(stands(C, sd * 34, S.h(sd * 34, L + 40), L + 40, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 50, 9, CROWD_COLS, { roof: 1 }));
     const scr = bigScreen(C, 9, 5); scr.g.position.set(0, S.h(0, L + 90), L + 90); scr.g.rotation.y = Math.PI; W.add(scr.g);
-    { const B = new C.Builder(); const y = S.h(0, -4); for (const sd of [-1, 1]) { B.box(4, 3, .3, 0x1b2129, sd * OFF, y + 1.5, -6); B.box(4.4, .3, 4, 0x0a0e12, sd * OFF, y + 3, -4); } W.add(B.mesh()); }
+    { const B = new C.Builder(); const y = S.h(0, -14); for (const sd of [-1, 1]) { B.box(4, 3, .3, 0x1b2129, sd * OFF, y + 1.5, -16.5); B.box(4.4, .3, 5, 0x0a0e12, sd * OFF, y + 3, -14); for (const s2 of [-1, 1]) B.box(.25, 3, 5, 0x1b2129, sd * OFF + s2 * 2.05, y + 1.5, -14); } W.add(B.mesh()); }
     C.env.shadowBox(28);
     const me = cfg.me, pool = cfg.field.slice(0, 15);
     const rounds = ['Quart de finale', 'Demi-finale', 'Finale'];

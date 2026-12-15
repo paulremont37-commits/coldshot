@@ -30,18 +30,22 @@ export default {
     const CR = buildCourse(C, rng);
     const bank = s => { const k = CR.K[Math.round(clamp(s, 0, CR.L))]; return clamp(-k * 26, -.75, .75); }; // inclinaison des virages
     // maillage : ruban avec virages relevés
-    { const n = CR.L + 1, nc = 9, P = new Float32Array(n * nc * 3), idx = []; const tmp = {};
-      for (let i = 0; i < n; i++) { CR.at(i, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi), b = bank(i); for (let j = 0; j < nc; j++) { const d = (j / (nc - 1) - .5) * (CR.W + 6); const wall = Math.abs(d) > CR.W / 2 ? (Math.abs(d) - CR.W / 2) * 1.1 : 0; P.set([tmp.x + nx * d, tmp.y + d * Math.tan(b) * -1 + wall, tmp.z + nz * d], (i * nc + j) * 3); } }
+    const sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const EDGE = CR.W / 2 + 18;
+    const ribY = (ty, b, d) => { const ad = Math.abs(d); if (ad <= CR.W / 2 + 3) return ty - d * Math.tan(b) + (ad > CR.W / 2 ? (ad - CR.W / 2) * 1.1 : 0); const top = ty - Math.sign(d) * (CR.W / 2 + 3) * Math.tan(b) + 3.3, f = ty + (ad - CR.W / 2 - 2) * .22; return top + (f - top) * sm(CR.W / 2 + 6, EDGE, ad); };
+    const COLS = (() => { const o = [1.5, 4, 8, 12, 15].map(v => CR.W / 2 + 3 + v), inn = Array.from({ length: 9 }, (_, j) => (j / 8 - .5) * (CR.W + 6)); return [...o.map(v => -v).reverse(), ...inn, ...o]; })();
+    { const n = CR.L + 1, nc = COLS.length, P = new Float32Array(n * nc * 3), idx = []; const tmp = {};
+      for (let i = 0; i < n; i++) { CR.at(i, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi), b = bank(i); for (let j = 0; j < nc; j++) { const d = COLS[j]; P.set([tmp.x + nx * d, ribY(tmp.y, b, d), tmp.z + nz * d], (i * nc + j) * 3); } }
       for (let i = 0; i < n - 1; i++) for (let j = 0; j < nc - 1; j++) { const a = i * nc + j, b = a + nc; idx.push(a, b, a + 1, a + 1, b, b + 1); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
       const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/7.;\n#endif'); };
       const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; W.add(mesh); }
     // terrain, filets, public, arrivée
     const near = (x, z) => { let bi = 0, bd = 1e18; for (let i = 0; i <= CR.L; i += 3) { const d = (CR.X[i] - x) ** 2 + (CR.Z[i] - z) ** 2; if (d < bd) { bd = d; bi = i; } } return [bi, Math.sqrt(bd)]; };
-    W.add(C.terrain({ w: 420, d: CR.Z[CR.L] + 200, cz: CR.Z[CR.L] / 2, seg: 110, rep: 14, h: (x, z) => { const [i, d] = near(x, z); return CR.Y[i] + Math.max(0, d - CR.W / 2 - 2) * .22 - (d < CR.W / 2 + 3 ? 3 : 0); } }));
-    { const tp = []; for (let i = 0; i < 1100; i++) { const x = (rng() - .5) * 400, z = -40 + rng() * (CR.Z[CR.L] + 160); const [j, d] = near(x, z); if (d < CR.W / 2 + 12) continue; tp.push([x, CR.Y[j] + (d - CR.W / 2 - 2) * .22, z, .9 + rng() * 1.2]); } W.add(C.forest(tp)); }
-    { const pts = [], tmp = {}; for (let s = 30; s < CR.L; s += 1.2) { CR.at(s, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi); for (const sd of [-1, 1]) if (rng() < .45) { const d = sd * (CR.W / 2 + 5 + rng() * 2); pts.push([tmp.x + nx * d, tmp.y + 3.2, tmp.z + nz * d, tmp.psi + (sd > 0 ? -Math.PI / 2 : Math.PI / 2)]); } } W.add(C.crowd(pts, CROWD_COLS)); }
-    { const tmp = {}, bp = []; for (let s = 20; s < CR.L - 10; s += 10) { CR.at(s, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi); bp.push([tmp.x + nx * (CR.W / 2 + 3.2), tmp.y + 2.4, tmp.z + nz * (CR.W / 2 + 3.2), tmp.psi - Math.PI / 2]); } W.add(C.boards(bp, { w: 9.6 })); }
+    W.add(C.terrain({ w: 420, d: CR.Z[CR.L] + 200, cz: CR.Z[CR.L] / 2, seg: 110, rep: 14, h: (x, z) => { const [i, d] = near(x, z); return CR.Y[i] + Math.max(0, d - CR.W / 2 - 2) * .22 - (d < EDGE - 1.5 ? 12 : 0); } }));
+    { const tp = []; for (let i = 0; i < 1100; i++) { const x = (rng() - .5) * 400, z = -40 + rng() * (CR.Z[CR.L] + 160); const [j, d] = near(x, z); if (d < EDGE + 4) continue; tp.push([x, CR.Y[j] + (d - CR.W / 2 - 2) * .22, z, .9 + rng() * 1.2]); } W.add(C.forest(tp)); }
+    { const pts = [], tmp = {}; for (let s = 30; s < CR.L; s += 1.2) { CR.at(s, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi); for (const sd of [-1, 1]) if (rng() < .45) { const d = sd * (CR.W / 2 + 4.6 + rng() * 1.2); pts.push([tmp.x + nx * d, ribY(tmp.y, bank(s), d), tmp.z + nz * d, tmp.psi + (sd > 0 ? -Math.PI / 2 : Math.PI / 2)]); } } W.add(C.crowd(pts, CROWD_COLS)); }
+    { const tmp = {}, bp = []; for (let s = 20; s < CR.L - 10; s += 10) { CR.at(s, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi); for (const sd of [-1, 1]) { const d = sd * (CR.W / 2 + 3.3); bp.push([tmp.x + nx * d, ribY(tmp.y, bank(s), d) - .05, tmp.z + nz * d, tmp.psi - sd * Math.PI / 2, sd]); } } W.add(C.boards(bp.filter(b => b[4] > 0), { w: 9.4 })); W.add(C.boards(bp.filter(b => b[4] < 0), { w: 9.4, off: 2 })); }
     const ft = {}; CR.at(CR.L - 50, ft); const ar = arch(C, CR.W + 4, 6, 'ARRIVÉE'); ar.position.set(ft.x, ft.y, ft.z); ar.rotation.y = ft.psi; W.add(ar);
     CR.at(CR.L - 8, ft); W.add(stands(C, ft.x + 20, ft.y, ft.z, -Math.PI / 2, 50, 10, CROWD_COLS, { roof: 1 })); W.add(stands(C, ft.x - 20, ft.y, ft.z, Math.PI / 2, 50, 10, CROWD_COLS, { roof: 1 }));
     const scr = bigScreen(C, 9, 5); scr.g.position.set(ft.x, ft.y, ft.z + 30); scr.g.rotation.y = Math.PI; W.add(scr.g);

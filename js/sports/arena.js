@@ -6,7 +6,7 @@ const T = window.THREE;
 export function iceSurface(C, w, d, draw, o = {}) {
   const res = o.res || 1024; const tex = C.ctex(res, Math.round(res * d / w), (c, W, H) => { const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#eef6fb'); gr.addColorStop(1, '#e3eef6'); c.fillStyle = gr; c.fillRect(0, 0, W, H); const r = C.U.rng(5); for (let i = 0; i < 900; i++) { c.strokeStyle = `rgba(255,255,255,${.1 + r() * .25})`; c.lineWidth = r() < .9 ? .6 : 1.2; c.beginPath(); const x = r() * W, y = r() * H, a = r() * 6.3, l = 4 + r() * 50; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } draw(c, W, H, W / w); });
   tex.anisotropy = C.Q.aniso;
-  const m = new T.MeshStandardMaterial({ map: tex, color: 0xc4d4e0, roughness: .1, metalness: .02, envMapIntensity: .9 });
+  const m = new T.MeshStandardMaterial({ map: tex, color: 0xc4d4e0, roughness: .34, metalness: 0, envMapIntensity: .85 });
   const mesh = new T.Mesh(o.geo || new T.PlaneGeometry(w, d), m); mesh.rotation.x = -Math.PI / 2; mesh.receiveShadow = true;
   if (o.mirror !== false) C.mirror(mesh, o.refl ?? .32, .5);
   return mesh;
@@ -29,7 +29,7 @@ export function hall(C, w, d, o = {}) {
   // rampes lumineuses (émissives) + lumières ponctuelles
   const lm = new T.MeshBasicMaterial({ color: 0xffffff }); const lg = new T.BoxGeometry(W * .8, .15, .5);
   for (let i = -2; i <= 2; i++) { const l = new T.Mesh(lg, lm); l.position.set(0, H - .5, i * D / 6); g.add(l); }
-  for (const [x, z] of [[-W / 3, -D / 4], [W / 3, -D / 4], [-W / 3, D / 4], [W / 3, D / 4]]) { const pl = new T.PointLight(0xeef4ff, .35, 120, 1.5); pl.position.set(x, H - 2, z); g.add(pl); }
+  for (const [x, z] of [[-W / 3, -D / 4], [W / 3, -D / 4], [-W / 3, D / 4], [W / 3, D / 4]]) { const pl = new T.PointLight(0xeef4ff, .22, 120, 1.5); pl.position.set(x, H - 2, z); g.add(pl); }
   // écran géant suspendu (cube)
   const scr = bigScreen(C, Math.min(12, w * .25), Math.min(6.5, w * .14)); scr.g.position.set(0, H - 12, 0); scr.g.children[0].visible = false; g.add(scr.g); scr.g.children.forEach(c => { c.position.y -= 3; });
   const scr2 = new T.Mesh(scr.g.children[1].geometry, scr.g.children[1].material); scr2.position.copy(scr.g.children[1].position); scr2.rotation.y = Math.PI; scr.g.add(scr2);
