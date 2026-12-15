@@ -112,10 +112,10 @@ export const SPORTS = [
     { id: 'slalom', name: 'Slalom', kind: 'time', runs: 2, desc: 'Deux manches, portes très serrées, rythme et précision.', ref: 86 },
     { id: 'combine', name: 'Combiné alpin', kind: 'time', runs: 2, desc: 'Une descente puis une manche de slalom, temps additionnés.', ref: 96 } ] },
   { id: 'fond', name: 'Ski de fond', disc: 'nordique', icon: 'fond', mod: 'xc', blurb: 'Classique et skating, aspiration, gestion de l’effort en peloton.', events: [
-    { id: 'sprint', name: 'Sprint libre', kind: 'time', desc: 'Une boucle courte à fond, en skating, avec tout le peloton.', ref: 150 },
-    { id: 'dist', name: '10 km libre (format court)', kind: 'time', desc: 'Trois tours, départ en ligne, gère tes réserves.', ref: 400 },
-    { id: 'skiathlon', name: 'Skiathlon', kind: 'time', desc: 'Un tour en classique, changement de skis, un tour en skating.', ref: 300 },
-    { id: 'mass', name: 'Mass start classique', kind: 'time', desc: 'Pas alternatif et double poussée, départ groupé.', ref: 360 } ] },
+    { id: 'sprint', name: 'Sprint libre', kind: 'time', desc: 'Une boucle à fond en skating, en finale à six.', ref: 195 },
+    { id: 'dist', name: 'Distance libre (format court)', kind: 'time', desc: 'Deux tours en skating, départ en ligne, gère tes réserves.', ref: 430 },
+    { id: 'skiathlon', name: 'Skiathlon', kind: 'time', desc: 'Un tour en classique, changement de skis, un tour en skating.', ref: 455 },
+    { id: 'mass', name: 'Mass start classique', kind: 'time', desc: 'Pas alternatif et double poussée, départ groupé, deux tours.', ref: 470 } ] },
   { id: 'biathlon', name: 'Biathlon', disc: 'nordique', icon: 'biathlon', mod: 'biathlon', blurb: 'Le jeu complet de Coldshot : ski, couloirs de tir, vent et pénalités.', events: [
     { id: 'court', name: 'Course courte', kind: 'time', desc: '2 tours, 1 tir couché.', bfmt: 'court', ref: 240 },
     { id: 'sprint', name: 'Sprint', kind: 'time', desc: '3 tours, tirs couché et debout, tours de pénalité.', bfmt: 'sprint', ref: 450 },
