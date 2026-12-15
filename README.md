@@ -61,3 +61,14 @@ Sur téléphone, des boutons tactiles adaptés à chaque sport apparaissent à l
 - Sauvegarde locale dans le navigateur (records, médailles, profil, Jeux en cours), avec export et import.
 
 Le jeu de biathlon d'origine reste jouable seul sur `biathlon.html`.
+
+
+## Compte, casier et cosmétiques
+
+- **Compte en ligne** (onglet *Casier*) : pseudo + mot de passe, progression enregistrée sur le serveur (Supabase), utilisable sur tous les appareils. Sans compte, on joue en invité avec les objets de base.
+- **335 cosmétiques** : tenues à motifs (21 motifs procéduraux), casques, bonnets, lunettes, gants, coiffures, couleurs de cheveux, teints, barbes, skis, snowboards, bâtons, patins, crosses, livrées de bob/luge, balais de curling, traînées de neige, célébrations de podium, titres, badges et bannières.
+- **Pièces et XP** gagnées à chaque épreuve (bonus médailles, records, tournoi en ligne), **boutique du jour**, **coffres** (simple / premium, toujours un objet nouveau) et **pass de 50 niveaux**.
+
+## Rendu
+
+Rendu HDR avec halo lumineux (bloom), étalonnage par météo, ciel atmosphérique en shader avec soleil et nuages procéduraux, montagnes rocheuses facettées avec brume, paillettes de neige au soleil, sapins détaillés qui bougent au vent, reflets de la salle sur la glace. Réglable dans *Profil → Qualité graphique* (le post-traitement est coupé en qualité *Bas*).
