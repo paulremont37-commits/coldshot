@@ -152,11 +152,11 @@ export const SPORTS = [
   { id: 'skeleton', name: 'Skeleton', disc: 'piste', icon: 'skeleton', mod: 'sliding', blurb: 'Tête la première, à plat ventre, à plus de 130 km/h.', events: [
     { id: 'indiv', name: 'Skeleton', kind: 'time', sled: 'skeleton', runs: 4, desc: 'Sprint de départ puis pilotage avec les épaules.', ref: 238 } ] },
   { id: 'vitesse', name: 'Patinage de vitesse', disc: 'glace', icon: 'vitesse', mod: 'speed', blurb: 'L’anneau de 400 m, poussées longues et virages croisés.', events: [
-    { id: '500', name: '500 m', kind: 'time', dist: 500, desc: 'Un sprint d’un tour et quart, départ décisif.', ref: 34.2 },
-    { id: '1000', name: '1000 m', kind: 'time', dist: 1000, desc: 'Deux tours et demi, garder la vitesse.', ref: 67.2 },
-    { id: '1500', name: '1500 m', kind: 'time', dist: 1500, desc: 'La distance reine, gestion parfaite.', ref: 104 },
-    { id: '5000', name: '5000 m', kind: 'time', dist: 5000, desc: 'Douze tours et demi, rythme régulier.', ref: 372 },
-    { id: 'mass', name: 'Mass start', kind: 'time', dist: 6400, mass: 1, desc: 'Seize tours en peloton, sprint final.', ref: 470 } ] },
+    { id: '500', name: '500 m', kind: 'time', dist: 500, desc: 'Un sprint d’un tour et quart, départ décisif.', ref: 37.9 },
+    { id: '1000', name: '1000 m', kind: 'time', dist: 1000, desc: 'Deux tours et demi, garder la vitesse.', ref: 70.6 },
+    { id: '1500', name: '1500 m', kind: 'time', dist: 1500, desc: 'La distance reine, gestion parfaite.', ref: 108 },
+    { id: '5000', name: '5000 m', kind: 'time', dist: 5000, desc: 'Douze tours et demi, rythme régulier.', ref: 380 },
+    { id: 'mass', name: 'Mass start', kind: 'time', dist: 4000, mass: 1, desc: 'Dix tours en peloton (format court), sprint final.', ref: 300 } ] },
   { id: 'short', name: 'Short-track', disc: 'glace', icon: 'short', mod: 'short', blurb: 'Piste de 111 m, dépassements, contacts et chutes.', events: [
     { id: '500', name: '500 m', kind: 'time', dist: 500, desc: '4 tours et demi, tout se joue au départ.', ref: 40.5 },
     { id: '1000', name: '1000 m', kind: 'time', dist: 1000, desc: '9 tours, placement et dépassements.', ref: 84 },
