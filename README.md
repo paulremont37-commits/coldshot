@@ -30,6 +30,12 @@ Jeu de biathlon en 3D qui tourne directement dans le navigateur, en un seul fich
 
 ## Multijoueur
 
-Le multijoueur en ligne par code de salon ne marche que dans la version hébergée sur Claude, car il passe par les salons de Claude. Sur GitHub Pages, le jeu est en solo.
+Le multijoueur marche aussi sur GitHub Pages, en pair-à-pair (PeerJS) :
+
+1. Un joueur va dans **Multijoueur** et clique sur **Créer un salon** : il reçoit un code.
+2. Son pote ouvre le même lien, tape le code et clique sur **Rejoindre**.
+3. L'hôte règle la course (format, circuit, météo, IA), tout le monde se met prêt, et l'hôte lance.
+
+Jusqu'à 6 joueurs par salon. L'hôte doit rester dans le salon : s'il part, la partie s'arrête. Sur certains réseaux très filtrés (wifi d'école ou d'entreprise), la connexion directe peut échouer ; un partage de connexion 4G règle souvent le problème.
 
 Records, fantômes, tracés perso et saison sont enregistrés dans le navigateur (localStorage).
