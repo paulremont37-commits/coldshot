@@ -36,6 +36,7 @@ export const store = {
 const canvas = $('#gl');
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const lowEnd = isTouch && Math.min(screen.width, screen.height) < 900;
+document.body.classList.toggle('touch', isTouch);
 const R = new T.WebGLRenderer({ canvas, antialias: !lowEnd, powerPreference: 'high-performance', stencil: false });
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = true;
 const scene = new T.Scene();
@@ -158,13 +159,14 @@ const env = (() => {
   let cur = WX.soleil, curId = 'soleil', windV = 0, windT = 0, envTex = null;
   const pm = new T.PMREMGenerator(R);
   function paint(z, h) { const cz = new T.Color(z), ch = new T.Color(h), p = skyG.attributes.position, c = new T.Color(); for (let i = 0; i < p.count; i++) { const t = clamp(p.getY(i) / 2400 * 2.3, 0, 1); c.copy(ch).lerp(cz, Math.pow(t, .65)); if (p.getY(i) < 0) c.copy(ch).multiplyScalar(.85); skyC[i * 3] = c.r; skyC[i * 3 + 1] = c.g; skyC[i * 3 + 2] = c.b; } skyG.attributes.color.needsUpdate = true; }
+  const envCache = {};
   function buildEnvMap(w) {
-    if (envTex) { envTex.dispose(); envTex = null; }
+    if (envCache[curId]) { scene.environment = envCache[curId].texture; return; }
     const es = new T.Scene(); const sm = sky.clone(); sm.material = sky.material; es.add(sm);
     if (w.indoor || w.light === 'nuit') { const lm = new T.MeshBasicMaterial({ color: 0xffffff }); for (let i = 0; i < 10; i++) { const b = new T.Mesh(new T.BoxGeometry(160, 6, 40), lm); const a = i / 10 * 6.283; b.position.set(Math.cos(a) * 600, 700, Math.sin(a) * 600); b.lookAt(0, 0, 0); es.add(b); } }
     else { const s = new T.Mesh(new T.SphereGeometry(120, 12, 8), new T.MeshBasicMaterial({ color: new T.Color(w.sun[0]).multiplyScalar(4 * w.sun[1]) })); s.position.copy(sunDir).multiplyScalar(1800); es.add(s); const gr = new T.Mesh(new T.CircleGeometry(2300, 24), new T.MeshBasicMaterial({ color: 0xe6edf3 })); gr.rotation.x = -Math.PI / 2; gr.position.y = -40; es.add(gr); }
-    envTex = pm.fromScene(es, .03).texture; es.traverse(o => { if (o !== sm && o.geometry) { o.geometry.dispose(); } });
-    scene.environment = envTex;
+    const rt = pm.fromScene(es, .03); envCache[curId] = rt; es.traverse(o => { if (o !== sm && o.geometry) { o.geometry.dispose(); } if (o !== sm && o.material) o.material.dispose(); });
+    scene.environment = rt.texture;
   }
   function set(id, o = {}) {
     const w = WX[id] || WX.soleil; cur = w; curId = id;

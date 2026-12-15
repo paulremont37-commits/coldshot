@@ -48,7 +48,7 @@ const VIEWS = {
   records: () => recordsView(),
   profile: () => profileView(),
 };
-function render() { const f = VIEWS[curView] || VIEWS.home; view.innerHTML = f(); if (APP['after_' + curView]) APP['after_' + curView](); }
+function render() { const f = VIEWS[curView] || VIEWS.home; const html = f(); if (view.__h === html && view.__v === curView) return; const focusId = document.activeElement && document.activeElement.id, val = focusId && document.activeElement.value; view.__h = html; view.__v = curView; view.innerHTML = html; if (focusId) { const el = document.getElementById(focusId); if (el) { el.value = val; el.focus(); } } if (APP['after_' + curView]) APP['after_' + curView](); }
 APP.render = render; APP.setTab = setTab;
 
 view.addEventListener('click', e => {
@@ -95,7 +95,7 @@ export async function launch(key, o = {}) {
   if (!wx) { wx = WEATHER_OUT[Math.floor(rng() * WEATHER_OUT.length)]; if (sp.disc === 'glace') wx = 'salle'; }
   if (sp.disc === 'glace') wx = 'salle';
   const diffK = (DIFF[o.diff] || DIFF.normal).k;
-  const cfg = Object.assign({ mode: 'quick', seed, rng, wx, diff: o.diff || 'normal', diffK, me: { name: prof.name, country: prof.country, num: 1, ...kitColors(prof.country, prof.variant) }, auto: !!o.auto }, o);
+  const cfg = Object.assign({ mode: 'quick', seed, rng, wx, diff: o.diff || 'normal', diffK, me: { name: prof.name, country: prof.country, num: 1, ...kitColors(prof.country, prof.variant) }, auto: !!o.auto || !!window.__AUTO }, o); cfg.auto = !!o.auto || !!window.__AUTO;
   cfg.field = o.field || makeField(U.rng(seed + 1), o.solo ? 0 : (o.nAI ?? 30), sp.disc, { boost: diffK, exclude: [prof.name] });
   cfg.kit = c => kitColors(c, 0);
   try {
@@ -281,6 +281,5 @@ async function boot() {
   hideLoad();
   import('./net.js').then(m => m.init && m.init(C, APP)).catch(e => console.warn('net', e));
   const q = new URLSearchParams(location.search); const play = q.get('play'); if (play) launch(play, { mode: q.get('mode') || 'quick', auto: q.has('auto'), diff: q.get('diff') || 'normal', wx: q.get('wx') || 'auto', seed: q.has('seed') ? +q.get('seed') : undefined, solo: q.has('solo') });
-  const room = q.get('salon') || (location.hash.length > 2 ? location.hash.slice(1) : ''); if (room && APP.joinCode) { setTab('online'); setTimeout(() => APP.joinCode(room), 400); }
 }
 boot();

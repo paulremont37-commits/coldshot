@@ -24,6 +24,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.embed #menu{display:none!important}
+#tch{position:fixed;inset:0;pointer-events:none;z-index:30}#tch b{position:absolute;pointer-events:auto;width:72px;height:72px;border-radius:50%;background:rgba(10,15,20,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);display:grid;place-items:center;font:italic 800 14px var(--fc);color:#fff;text-transform:uppercase;touch-action:none;user-select:none}#tch b.on{background:rgba(143,227,255,.45)}
 </style>
 </head>
 <body>
@@ -474,6 +476,7 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" async></script>
 <script>
+const EMB=new URLSearchParams(location.search).get('embed')?new URLSearchParams(location.search):null;if(EMB)document.documentElement.classList.add('embed');
 {
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
@@ -1283,11 +1286,14 @@ function startRace(rc){
   setTimeout(()=>{clearRace();if(!W||W.tid!==rc.tid)buildWorld(rc.tid);setWeather(wid);prepare(rc)},40);
 }
 quickGo=()=>startRace({fmt:cfg.fmt,tid:cfg.tid,wid:cfg.wid,diff:cfg.diff,nAI:cfg.ai,ghost:cfg.ghost,season:false});
+// mode intégré dans Coldshot Winter Games (iframe) : course directe, résultats renvoyés à la page parente
+if(EMB){const f=EMB.get('fmt'),tids=Object.keys(TRK),wx={soleil:'soleil',voile:'soleil',couchant:'soleil',neige:'neige',brouillard:'brouillard',nuit:'nuit'}[EMB.get('wx')]||'random',df={facile:'facile',normal:'pro',pro:'pro',elite:'elite'}[EMB.get('diff')]||'pro';
+  setTimeout(()=>startRace({fmt:FMT[f]?f:'sprint',tid:tids[Math.abs(+EMB.get('seed')||0)%tids.length],wid:wx,diff:df,nAI:5,ghost:false,season:false}),200)}
 seasonGo=()=>{const S=store.get('coldshot2.season',null);if(!S||S.idx>=SEASON.length)return;const ev=SEASON[S.idx];
   const rc={fmt:ev.fmt,tid:ev.tid,wid:S.wx[S.idx],diff:S.diff,nAI:5,ghost:false,season:true};
   if(ev.from!=null&&S.times[ev.from]){const tm=S.times[ev.from],b=Math.min(...Object.values(tm));rc.hc={};for(const n in tm)rc.hc[n]=Math.min(90,tm[n]-b)}
   startRace(rc)};
-function toMenu(){if(G.mp&&MP.nr){backToLobby();return}clearRace();SH=null;TGD.visible=false;if(W){W.pod.visible=false;W.laneTg.forEach(t=>t.visible=true)}cam.near=.1;cam.updateProjectionMatrix();['#shoot','#hud','#res','#pause','#cd','#prep','#podium','#lobby'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;G.ts=1;G.mp=false;renderMenu();startDemo()}
+function toMenu(){if(EMB){try{parent.postMessage({cwg:'exit'},'*')}catch(e){}return}if(G.mp&&MP.nr){backToLobby();return}clearRace();SH=null;TGD.visible=false;if(W){W.pod.visible=false;W.laneTg.forEach(t=>t.visible=true)}cam.near=.1;cam.updateProjectionMatrix();['#shoot','#hud','#res','#pause','#cd','#prep','#podium','#lobby'].forEach(s=>$(s).hidden=true);$('#menu').hidden=false;G.ts=1;G.mp=false;renderMenu();startDemo()}
 function startDemo(){
   G.state='menu';G.demo=true;G.F={laps:1e9,shots:[],pen:'loop',start:'mass'};G.diff=DIFF.pro;G.adapt=0;G.paused=false;
   for(let i=0;i<5;i++){const r=newRacer({ai:AIS[i],num:i+2});r.s=60+i*9;r.d=(i%3-1)*2;r.v=6;G.racers.push(r)}
@@ -1318,7 +1324,8 @@ function startPodium(list){
 }
 $('#podGo').onclick=()=>showResults();
 function showResults(){
-  if(G.state==='results')return;$('#podium').hidden=true;
+  if(G.state==='results')return;
+  if(EMB){G.state='results';try{parent.postMessage({cwg:'res',entries:RES.map(r=>({name:dname(r),me:!!r.p,val:r.fin>=1e6?null:r.fin,shots:r.shots.join('+')}))},'*')}catch(e){}return}$('#podium').hidden=true;
   const P=G.player,rc=G.rc,list=RES,pos=list.indexOf(P)+1,best=list[0].fin;
   const tot=G.F.shots.length*5;$('#rShot').textContent=(tot-P.misses)+'/'+tot;
   $('#rT').textContent=pos===1?'Victoire':'Arrivée';$('#rTime').textContent=fmtT(P.fin);$('#rPos').textContent=ord(pos)+' / '+list.length;
@@ -1755,6 +1762,13 @@ $('#load').hidden=true;
 requestAnimationFrame(frame);
 }
 }
+</script>
+<div id="tch" hidden></div>
+<script>
+// commandes tactiles (téléphone) : simulent les touches du clavier
+(()=>{if(!(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window))return;const w=document.getElementById('tch');w.hidden=false;
+const B=[['←','ArrowLeft','left:18px;bottom:110px'],['→','ArrowRight','left:104px;bottom:110px'],['Œuf','ArrowDown','left:60px;bottom:24px'],['Pousser','Space','right:20px;bottom:30px;width:96px;height:96px'],['Frein','ShiftLeft','right:130px;bottom:24px']];
+for(const[t,code,css]of B){const b=document.createElement('b');b.textContent=t;b.style.cssText=css;w.appendChild(b);const dn=e=>{e.preventDefault();b.classList.add('on');dispatchEvent(new KeyboardEvent('keydown',{code,key:code}))},up=e=>{b.classList.remove('on');dispatchEvent(new KeyboardEvent('keyup',{code,key:code}))};b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)}})();
 </script>
 </body>
 </html>

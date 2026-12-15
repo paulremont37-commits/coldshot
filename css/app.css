@@ -47,7 +47,7 @@ body.ingame #shade,body.ingame #hub{display:none}
 .brand.big b{font-size:64px}.brand.big i{font-size:22px}
 #tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 #tabs::-webkit-scrollbar{display:none}
-#tabs button{padding:10px 16px;font:italic 700 17px var(--fc);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);white-space:nowrap;position:relative}
+#tabs button{flex:none;padding:10px 16px;font:italic 700 17px var(--fc);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);white-space:nowrap;position:relative}
 #tabs button:hover{color:var(--ink)}
 #tabs button.on{color:var(--ink)}
 #tabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;background:var(--red);transform:skewX(-20deg)}
@@ -169,4 +169,19 @@ body.touch #pauseBtn{top:12px;bottom:auto;right:50%;transform:translateX(50%)}
   .sport{min-height:128px;padding:12px}
   #shade{background:rgba(7,10,14,.8)}
   #cd{font-size:110px}
+}
+
+@media (max-height:520px){
+  .htime{font-size:26px}
+  .hev{font-size:11px}
+  .hsub{font-size:13px}
+  #hTR{max-width:36vw;padding:6px 10px 6px 16px}
+  #hTR .hlist{font-size:12px}
+  #hTR .hlist div:nth-child(n+5){display:none}
+  #hTL{padding:6px 14px 6px 10px}
+  #touch .tb{width:64px;height:64px;font-size:12px}
+  #touch .tb.big{width:80px;height:80px}
+  #touch .stick{width:130px;height:130px}
+  .gauge{min-width:120px;padding:5px 10px}
+  #hMsg{top:16%}
 }
