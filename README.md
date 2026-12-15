@@ -1,41 +1,63 @@
-# Coldshot
+# Coldshot Winter Games
 
-Jeu de biathlon en 3D qui tourne directement dans le navigateur, en un seul fichier HTML avec Three.js.
+Les Jeux d'hiver dans le navigateur : les 16 disciplines olympiques d'hiver, 51 épreuves, en 3D.
 
 **Jouer :** https://paulremont37-commits.github.io/coldshot/
 
-## Ce qu'il y a dedans
+## Les sports
 
-- **Ski :** stamina, réserves qui s'usent au fil de la course, aspiration derrière un skieur, chutes si tu arrives trop vite dans un virage, chasse-neige.
-- **Fartage :** quatre farts à choisir selon la température et la neige.
-- **Stand de tir :** tu choisis toi-même un couloir libre et tu t'arrêtes sur le tapis. Tir à la première personne à travers le dioptre, avec vent, hausse à régler par clics, respiration et rythme cardiaque.
-- **Formats :** court, sprint, poursuite, individuel, mass start.
-- **Circuits :** Le Vallon, Le Plateau, Le Col, plus un éditeur pour dessiner tes propres tracés.
-- **Météo :** nuit claire, chute de neige, grand soleil, brouillard, tempête.
-- **IA :** même physique que le joueur, avec des tactiques de course et un tir simulé. Trois niveaux, plus un niveau adaptatif.
-- **Autres modes :** saison de 6 étapes avec points, records et fantôme, caméras télé, ralenti à l'arrivée et podium.
+| Discipline | Épreuves |
+|---|---|
+| Ski alpin | Descente, super-G, slalom géant, slalom, combiné |
+| Ski de fond | Sprint, distance, skiathlon, mass start classique |
+| Biathlon | Le jeu Coldshot complet (couloirs de tir, vent, pénalités) |
+| Saut à ski | Tremplin normal, grand tremplin, par équipes |
+| Combiné nordique | Saut puis fond en départ Gundersen |
+| Snowboard | Halfpipe, slopestyle, big air, cross, géant parallèle |
+| Ski acrobatique | Bosses, sauts acrobatiques, ski cross, halfpipe, slopestyle, big air |
+| Bobsleigh | Bob à deux, bob à quatre, monobob |
+| Luge | Simple, double |
+| Skeleton | Individuel |
+| Patinage de vitesse | 500 m, 1000 m, 1500 m, 5000 m, mass start |
+| Short-track | 500 m, 1000 m, 1500 m |
+| Patinage artistique | Programme court, programme libre (musiques générées) |
+| Curling | Match, match express |
+| Hockey sur glace | Match à 3 contre 3, match express |
+| Ski-alpinisme | Sprint |
+
+Certaines épreuves longues sont jouées en format raccourci (fond, mass start, curling) pour garder des parties de quelques minutes.
+
+## Les modes
+
+- **Épreuve rapide** : n'importe quelle épreuve, en un clic.
+- **Entraînement** : tutoriel au départ, essais illimités, avec ou sans adversaires, météo au choix.
+- **Les Jeux** : choisis ton pays et enchaîne un programme (Découverte, Express ou Complet). Tableau des médailles par pays et podium.
+- **En ligne** : tournoi entre potes (voir plus bas).
+- **Records** : tes records personnels par épreuve et le record des Jeux à battre.
+- **Profil** : pseudo, pays (24 nations), tenue, qualité graphique, sauvegarde (export et import).
+
+## Tournoi en ligne
+
+1. Va dans **En ligne** et clique sur **Créer un salon** : tu reçois un code (et un lien à envoyer).
+2. Tes potes ouvrent le site, vont dans **En ligne**, tapent le code et cliquent sur **Rejoindre**. Avec le lien, ils arrivent directement dans le salon.
+3. L'hôte choisit le programme et le niveau des IA, chacun se met prêt, l'hôte lance.
+4. Chacun joue la même épreuve en même temps chez soi, avec les mêmes conditions (météo, adversaires IA, tracé). Les résultats s'affichent en direct.
+5. À chaque épreuve : 10, 8, 6, 5, 4… points selon la place entre potes, plus les médailles. Classement du salon à la fin.
+
+Connexion en pair-à-pair (PeerJS), jusqu'à 8 joueurs, sans compte. L'hôte doit rester dans le salon. Sur certains réseaux très filtrés (wifi d'école ou d'entreprise), la connexion peut échouer : un partage de connexion 4G règle souvent le problème.
 
 ## Commandes
 
-| Touche | Action |
-| --- | --- |
-| Z / W / ↑ / Espace | Pousser |
-| Q D / ← → | Diriger |
-| S / ↓ | Position de recherche |
-| Maj | Chasse-neige (sur la piste), bloquer sa respiration (au tir) |
-| Souris + clic | Viser et tirer |
-| ← → au tir | Régler la hausse |
-| C | Changer de caméra |
-| Échap | Pause |
+Sur ordinateur, tout se joue au clavier (flèches, Espace, Maj). Chaque épreuve affiche ses touches au départ, et la pause (Échap) les rappelle. Les touches ZQSD/WASD marchent aussi à la place des flèches.
 
-## Multijoueur
+Sur téléphone, des boutons tactiles adaptés à chaque sport apparaissent à l'écran (joystick à gauche, actions à droite).
 
-Le multijoueur marche aussi sur GitHub Pages, en pair-à-pair (PeerJS) :
+## Technique
 
-1. Un joueur va dans **Multijoueur** et clique sur **Créer un salon** : il reçoit un code.
-2. Son pote ouvre le même lien, tape le code et clique sur **Rejoindre**.
-3. L'hôte règle la course (format, circuit, météo, IA), tout le monde se met prêt, et l'hôte lance.
+- Site statique (GitHub Pages), Three.js r128, modules ES chargés à la demande : l'accueil s'ouvre vite, chaque sport ne se charge que quand on le lance.
+- Physique propre à chaque sport (pas fixe à 60 Hz) : carving et dérapage en alpin, portance et traînée en saut, virages relevés en bob, poussées en rythme et aspiration en fond et en patinage, collisions des pierres de curling, palet et gardiens au hockey.
+- Les temps des adversaires sont calibrés sur un pilote automatique qui utilise exactement la même physique que le joueur.
+- Qualité graphique automatique (bas, moyen, haut, ultra) selon l'appareil, résolution dynamique si le jeu ralentit, reflets sur la glace en qualité haute.
+- Sauvegarde locale dans le navigateur (records, médailles, profil, Jeux en cours), avec export et import.
 
-Jusqu'à 6 joueurs par salon. L'hôte doit rester dans le salon : s'il part, la partie s'arrête. Sur certains réseaux très filtrés (wifi d'école ou d'entreprise), la connexion directe peut échouer ; un partage de connexion 4G règle souvent le problème.
-
-Records, fantômes, tracés perso et saison sont enregistrés dans le navigateur (localStorage).
+Le jeu de biathlon d'origine reste jouable seul sur `biathlon.html`.
