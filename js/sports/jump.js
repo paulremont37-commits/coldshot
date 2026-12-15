@@ -68,7 +68,7 @@ export function buildHill(C, H, W) {
   // tour de départ
   B.box(6, 5, 6, 0x1b2129, top.x - 3, top.y + 1.5, 0); B.box(7, .4, 7, 0xFF3D2E, top.x - 3, top.y + 4.2, 0);
   // tour des juges
-  B.box(8, 14, 5, 0x2a3138, H.xK * .55, H.yAt(H.xK * .55) + 4, -26); B.box(8.4, 2.2, 5.4, 0x8FE3FF, H.xK * .55, H.yAt(H.xK * .55) + 9, -26);
+  B.box(8, 14, 5, 0x2a3138, H.xK * .55, H.yAt(H.xK * .55) + 4, 30); B.box(8.4, 2.2, 5.4, 0x8FE3FF, H.xK * .55, H.yAt(H.xK * .55) + 9, 30);
   const sm = B.mesh(C.vcMat({ roughness: .6 })); sm.castShadow = true; sm.receiveShadow = true; g.add(sm);
   const ramp = []; for (let i = 0; i <= 80; i++) { const [x, y] = inPos(i / 80 * inLen); ramp.push([x, y]); }
   { const P = new Float32Array(ramp.length * 6), UV = new Float32Array(ramp.length * 4), idx = []; ramp.forEach(([x, y], i) => { P.set([x, y + .02, 1.6, x, y + .02, -1.6], i * 6); UV.set([0, i * .5, 1, i * .5], i * 4); if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }); const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('uv', new T.BufferAttribute(UV, 2)); geo.setIndex(idx); geo.computeVertexNormals(); g.add(new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: .35, side: T.DoubleSide }))); }
@@ -90,8 +90,8 @@ export function buildHill(C, H, W) {
   for (let d = Math.round(H.K * .6 / 5) * 5; d <= H.HS + 10; d += 5) { const x = H.xAtS(d); const lm = lab(String(d), d === H.K ? '#E3242B' : d === H.HS ? '#1E9E54' : '#14324f'); for (const sd of [-1, 1]) for (const ry of [0, Math.PI]) { const p = new T.Mesh(markG, lm); p.position.set(x, H.yAt(x) + 1, sd * (Wd / 2 + .5) + (ry ? .02 : -.02)); p.rotation.y = ry; g.add(p); } }
   // public et tribunes en bas
   const xb = H.X[H.N - 1] - 40, yb = H.yAt(xb);
-  g.add(stands(C, xb + 10, yb, 32, Math.PI, 90, 12, CROWD_COLS, { roof: 0 }));
-  g.add(stands(C, xb + 10, yb, -32, 0, 90, 12, CROWD_COLS, { roof: 0 }));
+  g.add(stands(C, xb + 10, yb, 46, Math.PI, 90, 12, CROWD_COLS, { roof: 0 }));
+  g.add(stands(C, xb + 10, yb, -46, 0, 90, 12, CROWD_COLS, { roof: 0 }));
   g.add(C.boards(Array.from({ length: 16 }, (_, i) => { const x = H.xK * .4 + i * 9; return [x, H.yAt(x) + .2, Wd / 2 + .2, Math.PI]; }), { w: 8.6 }));
   g.add(C.boards(Array.from({ length: 16 }, (_, i) => { const x = H.xK * .4 + i * 9; return [x, H.yAt(x) + .2, -Wd / 2 - .2, 0]; }), { w: 8.6, off: 2 }));
   g.add(flagRow(C, Array.from({ length: 12 }, (_, i) => [xb - 20 + i * 6, yb, 46, Math.PI]), CODES));
