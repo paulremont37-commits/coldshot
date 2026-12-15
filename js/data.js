@@ -132,7 +132,7 @@ export const SPORTS = [
   { id: 'snowboard', name: 'Snowboard', disc: 'freestyle', icon: 'snowboard', mod: 'freestyle', blurb: 'Halfpipe, slopestyle, big air, cross et géant parallèle.', events: [
     { id: 'halfpipe', name: 'Halfpipe', kind: 'score', fs: 'halfpipe', board: 1, desc: 'Enchaîne les figures d’un mur à l’autre, hauteur et variété.', ref: 92 },
     { id: 'slope', name: 'Slopestyle', kind: 'score', fs: 'slope', board: 1, desc: 'Rails et kickers, une ligne complète.', ref: 88 },
-    { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', board: 1, desc: 'Un énorme tremplin, la plus grosse figure possible.', ref: 94 },
+    { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', board: 1, desc: 'Un énorme tremplin, trois sauts, les deux meilleurs comptent.', ref: 180 },
     { id: 'cross', name: 'Snowboard cross', kind: 'time', mod: 'cross', board: 1, desc: 'Départ à quatre, bosses, virages relevés, contacts.', ref: 72 },
     { id: 'pgs', name: 'Géant parallèle', kind: 'time', mod: 'parallel', board: 1, desc: 'Duels côte à côte sur deux tracés identiques.', ref: 38 } ] },
   { id: 'acro', name: 'Ski acrobatique', disc: 'freestyle', icon: 'acro', mod: 'freestyle', blurb: 'Bosses, sauts acrobatiques, ski cross et figures.', events: [
@@ -141,7 +141,7 @@ export const SPORTS = [
     { id: 'cross', name: 'Ski cross', kind: 'time', mod: 'cross', desc: 'Quatre skieurs, sauts, virages relevés.', ref: 70 },
     { id: 'halfpipe', name: 'Halfpipe', kind: 'score', fs: 'halfpipe', desc: 'Figures à skis dans le halfpipe.', ref: 92 },
     { id: 'slope', name: 'Slopestyle', kind: 'score', fs: 'slope', desc: 'Rails et kickers à skis.', ref: 88 },
-    { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', desc: 'Le grand tremplin à skis.', ref: 94 } ] },
+    { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', desc: 'Le grand tremplin à skis, les deux meilleurs sauts comptent.', ref: 180 } ] },
   { id: 'bob', name: 'Bobsleigh', disc: 'piste', icon: 'bob', mod: 'sliding', blurb: 'Poussée explosive puis pilotage dans les virages relevés.', events: [
     { id: 'bob2', name: 'Bob à deux', kind: 'time', sled: 'bob', crew: 2, runs: 4, desc: 'Quatre manches cumulées.', ref: 196 },
     { id: 'bob4', name: 'Bob à quatre', kind: 'time', sled: 'bob', crew: 4, runs: 4, desc: 'Le plus lourd et le plus rapide.', ref: 192 },
