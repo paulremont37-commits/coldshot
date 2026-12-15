@@ -700,7 +700,7 @@ function pose(A, tgt, k, dt) {
     const off = A.sole - Math.min(yl, yr); A.gOff = A.gOff == null ? off : A.gOff + (off - A.gOff) * Math.min(1, (k >= 1 ? 1 : dt * 20)); A.rig.position.y = A.gOff;
   } else { A.gOff = null; A.rig.position.y = 0; }
 }
-function placeShadow(A, x, y, z, s = 1) { if (!A.shadowBlob) return; if (!A.shadowBlob.parent) world.add(A.shadowBlob); A.shadowBlob.position.set(x, y + .03, z); A.shadowBlob.scale.setScalar(s); }
+function placeShadow(A, x, y, z, s = 1) { if (!A.shadowBlob) return; if (!A.shadowBlob.parent) world.add(A.shadowBlob); A.shadowBlob.visible = true; A.shadowBlob.position.set(x, y + .03, z); A.shadowBlob.scale.setScalar(s); }
 
 // ---------------------------------------------------------------- reflets sur la glace (miroir plan, qualité haute)
 function mirror(mesh, strength = .35, res = .5) {

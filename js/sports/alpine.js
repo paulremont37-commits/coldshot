@@ -45,7 +45,7 @@ export function slopeMesh(C, S, o = {}) {
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < nc - 1; i++) { const a = j * nc + i, b = a + nc; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), vertexColors: true, roughness: .78, metalness: 0 });
-  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/9.;\n#endif'); };
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvec3 wpT=(modelMatrix*vec4(position,1.)).xyz; vec3 wnT=normalize((modelMatrix*vec4(normal,0.)).xyz); vUv=abs(wnT.y)>.6?wpT.xz/9.:(abs(wnT.x)>abs(wnT.z)?wpT.zy/9.:wpT.xy/9.);\n#endif'); };
   C.glint(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; return mesh;
 }
 

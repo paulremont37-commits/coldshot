@@ -73,6 +73,7 @@ export default {
     // ---------------------------------------------------------------- HALFPIPE
     function halfpipe() {
       const alpha = 17 * D2R, ge = G * Math.cos(alpha), Lp = 180, Wf = 15, R = 6.7, vert = .35, qT = Wf / 2 + Math.PI * R / 2, qTop = qT + vert;
+      const _qY = new T.Quaternion(), _qW = new T.Quaternion(), _ay = new T.Vector3(0, 1, 0), _az = new T.Vector3(0, 0, 1);
       const cs = q => { const a = Math.abs(q), s = Math.sign(q) || 1; if (a <= Wf / 2) return [q, 0, 0]; if (a <= qT) { const th = (a - Wf / 2) / R; return [s * (Wf / 2 + R * Math.sin(th)), R * (1 - Math.cos(th)), th * s]; } return [s * (Wf / 2 + R), R + (a - qT), s * Math.PI / 2]; };
       const yOf = z => -z * Math.tan(alpha);
       // maillage
@@ -82,8 +83,9 @@ export default {
       const Z0 = -60, rows = Math.ceil((Lp + 40 - Z0) / 2) + 1, nc = Q.length, P = new Float32Array(rows * nc * 3), Cc = new Float32Array(rows * nc * 3), idx = [], cc = new T.Color(), cW = new T.Color(0xffffff), cB = new T.Color(0xd2e0ee), cF = new T.Color(0xeef3f8);
       for (let j = 0; j < rows; j++) { const z = Z0 + j * 2, f = taper(z); for (let i = 0; i < nc; i++) { const q = Q[i], a = Math.abs(q); let x, h, th = 0; if (a > qTop) { const sg = Math.sign(q); x = sg * (Wf / 2 + R + (a - qTop)); h = R + vert; } else[x, h, th] = cs(q); P.set([x, yOf(z) + h * f, z], (j * nc + i) * 3); cc.copy(a > qTop ? cW : a <= Wf / 2 ? cF : cB.clone().lerp(cW, 1 - Math.abs(Math.sin(th)) * .9)); Cc.set([cc.r, cc.g, cc.b], (j * nc + i) * 3); } }
       for (let j = 0; j < rows - 1; j++) for (let i = 0; i < nc - 1; i++) { const a = j * nc + i, b = a + nc; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .7, vertexColors: true }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).zx/6.;\n#endif'); };
+      const UV = new Float32Array(rows * nc * 2); for (let j = 0; j < rows; j++) for (let i = 0; i < nc; i++) { UV[(j * nc + i) * 2] = Q[i] / 6; UV[(j * nc + i) * 2 + 1] = (Z0 + j * 2) / 6; }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setAttribute('uv', new T.BufferAttribute(UV, 2)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .7, vertexColors: true });
       C.glint(m); const pipe = new T.Mesh(g, m); pipe.receiveShadow = true; W.add(pipe);
       { const B = new C.Builder(), Lc = Lp + 4 + 60, zc = (Lp + 4 - 60) / 2; for (const sd of [-1, 1]) { B.box(.14, .05, Lc / Math.cos(alpha), 0x1f55d6, sd * (Wf / 2 + R + .07), yOf(zc) + R + vert + .03, zc, alpha); B.box(.06, .03, Lc / Math.cos(alpha), 0xE3242B, sd * (Wf / 2 + R + .5), yOf(zc) + R + vert + .02, zc, alpha); } W.add(B.mesh()); }
       // terrain autour, tribunes, panneaux
@@ -140,7 +142,8 @@ export default {
           // orientation : face au mur, inclinée selon la courbe
           const dir = r.inAir ? 0 : Math.atan2(r.dq, r.vz);
           A.root.rotation.set(0, 0, 0); A.root.rotation.order = 'YXZ';
-          A.root.rotation.y = r.inAir ? (r.side > 0 ? Math.PI / 2 : -Math.PI / 2) : dir; A.root.rotation.z = r.inAir ? 0 : -th * .95 * Math.cos(dir) ; A.root.rotation.x = r.inAir ? 0 : th * Math.sin(dir) * .9;
+          if (r.inAir) { A.root.rotation.y = r.side > 0 ? Math.PI / 2 : -Math.PI / 2; venue.wallTh = 0; }
+          else { _qY.setFromAxisAngle(_ay, dir); _qW.setFromAxisAngle(_az, th); A.root.quaternion.copy(_qW).multiply(_qY); venue.wallTh = th; }
           return p;
         },
         cam(dt, p) { camP.set(p.x * .45, Math.max(yOf(r.z - 8) + 5, p.y + 2.5), r.z - 8); camL.set(p.x * .7, p.y + .5, r.z + 2); C.camRig.follow(camP, camL, 4, 7, dt); C.camRig.fov = 62; },
@@ -180,7 +183,7 @@ export default {
       const P = new Float32Array(nz * nx * 3), idx = []; for (let j = 0; j < nz; j++) { const zz = -20 + j; const yy = yAt(zz); for (let i = 0; i < nx; i++) { const x = (i / (nx - 1) - .5) * Wd; P.set([x, yy, zz], (j * nx + i) * 3); } }
       for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(P, 3)); gg.setIndex(idx); gg.computeVertexNormals();
-      const mm = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); mm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/7.;\n#endif'); };
+      const mm = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); mm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvec3 wpT=(modelMatrix*vec4(position,1.)).xyz; vec3 wnT=normalize((modelMatrix*vec4(normal,0.)).xyz); vUv=abs(wnT.y)>.6?wpT.xz/7.:(abs(wnT.x)>abs(wnT.z)?wpT.zy/7.:wpT.xy/7.);\n#endif'); };
       C.glint(mm); const surf = new T.Mesh(gg, mm); surf.receiveShadow = true; W.add(surf);
       // flancs des sauts (murs de neige sous les tremplins), rails
       for (const f of feats) { if (f.t === 'kick') { const lz = f.lipZ; B.box(Wd * .5, Math.max(.5, f.lipY - yAt(lz + 1) + .2), 1.2, 0xdce6ee, 0, (f.lipY + yAt(lz + 1)) / 2, lz + .5); B.box(Wd * .5 + .1, .08, .4, 0x1f55d6, 0, f.lipY + .02, lz - .2, f.lip * D2R); } else { const L = f.z1 - f.z0, a = -f.ang * D2R; const mz = (f.z0 + f.z1) / 2, my = yAt(mz) + f.h; B.box(.06, .08, L, 0xc9d3db, 0, my, mz, -a); for (let q = 0; q <= 3; q++) { const zz = f.z0 + q / 3 * L; B.box(.08, f.h, .08, 0x2a3138, 0, yAt(zz) + f.h / 2, zz); } } }
@@ -282,7 +285,7 @@ export default {
         else J = board ? { py: .78, tor: .3, tLz: .2, tRz: .2, tLx: -.4, tRx: -.4, kL: .8, kR: .8, sLx: -.4, sRx: -.4, sLz: .7, sRz: .7, eL: -.5, eR: -.5 } : { py: .82, tor: .45, tLx: -.45, tRx: -.45, kL: .75, kR: .75, sLx: -.6, sRx: -.6, eL: -.6, eR: -.6, poL: .5, poR: .5, sLz: .3, sRz: .3 };
         C.pose(A, C.J(J), 14, rdt);
         if (venue.air) { A.body.rotation.y = (board ? 0 : 0) + air.spin; A.body.rotation.x = air.flip; } else if (!venue.fell) { A.body.rotation.y *= .7; A.body.rotation.x *= .7; }
-        C.placeShadow(A, p.x, p.y - (venue.air ? 0 : 0), p.z, 1);
+        C.placeShadow(A, p.x, p.y - (venue.air ? 0 : 0), p.z, 1); if (A.shadowBlob && Math.abs(venue.wallTh || 0) > .25) A.shadowBlob.visible = false;
         venue.cam(rdt, p);
         const sp = venue.speed();
         s._snd || (s._snd = { g: C.audio.loop('glide'), c: C.audio.loop('crowd') }); s._snd.g.set(venue.air ? 0 : Math.min(1, sp / 15) * .5, .8 + sp / 20); s._snd.c.set(venue.air ? .5 : .25, 1);
