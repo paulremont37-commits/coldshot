@@ -66,7 +66,7 @@ export function buildHill(C, H, W) {
   // traces glacées dans l'élan
   const tex = C.ctex(64, 64, (c, w, h) => { c.fillStyle = '#e8eef3'; c.fillRect(0, 0, w, h); c.fillStyle = '#9fb3c4'; c.fillRect(18, 0, 6, h); c.fillRect(40, 0, 6, h); }, 'inrun', true);
   // tour de départ
-  B.box(6, 5, 6, 0x1b2129, top.x - 3, top.y + 1.5, 0); B.box(7, .4, 7, 0xFF3D2E, top.x - 3, top.y + 4.2, 0);
+  B.box(7, .3, 5, 0x56616c, top.x - 4.2, top.y - .25, 0); B.box(4, 3, 3.5, 0x1b2129, top.x - 4.5, top.y + 1.2, 4.6); B.box(4.4, .25, 3.9, 0x0a0e12, top.x - 4.5, top.y + 2.8, 4.6); B.cyl(.03, .03, 3.4, 0xc9d3db, top.x + .35, top.y + .55, 0, Math.PI / 2, 0, 0, 8); for (const sd of [-1, 1]) B.box(.25, 18, .25, 0x56616c, top.x - 4.2, top.y - 9.3, sd * 2);
   // tour des juges
   B.box(8, 14, 5, 0x2a3138, H.xK * .55, H.yAt(H.xK * .55) + 4, 30); B.box(8.4, 2.2, 5.4, 0x8FE3FF, H.xK * .55, H.yAt(H.xK * .55) + 9, 30);
   const sm = B.mesh(C.vcMat({ roughness: .6 })); sm.castShadow = true; sm.receiveShadow = true; g.add(sm);

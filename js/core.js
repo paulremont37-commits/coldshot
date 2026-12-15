@@ -237,8 +237,9 @@ function bannerTex(text, sub, bg = '#0a0e12', fg = '#F3F6F8', ac = '#FF3D2E') { 
 const BANNERS = [['COLDSHOT', 'WINTER GAMES'], ['GIVRE', 'EAU DES ALPES'], ['NORDLYS', 'MONTRES DE PRÉCISION'], ['ALTITUDE', 'TÉLÉCOMS'], ['BOREA', 'ÉNERGIE'], ['KRISTAL', 'OPTIQUE']];
 const BCOL = [['#0a0e12', '#F3F6F8', '#FF3D2E'], ['#F3F6F8', '#0a0e12', '#2F6FE4'], ['#14324f', '#F3F6F8', '#8FE3FF'], ['#FF3D2E', '#ffffff', '#0a0e12'], ['#1b1f24', '#FFC93C', '#FFC93C'], ['#e9eef2', '#14324f', '#FF3D2E']];
 function boards(path, o = {}) { // panneaux publicitaires le long d'un chemin [[x,y,z,yaw]]
-  const g = new T.Group(), h = o.h || .9, w = o.w || 4, geo = new T.PlaneGeometry(w, h);
-  path.forEach((p, i) => { const k = (i + (o.off || 0)) % BANNERS.length; const m = new T.Mesh(geo, new T.MeshStandardMaterial({ map: bannerTex(BANNERS[k][0], BANNERS[k][1], ...BCOL[k]), roughness: .6, side: o.both ? T.DoubleSide : T.FrontSide })); m.position.set(p[0], p[1] + h / 2 + (o.y || 0), p[2]); m.rotation.y = p[3]; g.add(m); });
+  const g = new T.Group(), h = o.h || .9, w = o.w || 4, geo = new T.BoxGeometry(w, h, .08); const back = mat(0x1b2129, { roughness: .9 });
+  const fm = BANNERS.map((b, k) => new T.MeshStandardMaterial({ map: bannerTex(b[0], b[1], ...BCOL[k]), roughness: .6 }));
+  path.forEach((p, i) => { const k = (i + (o.off || 0)) % BANNERS.length; const m = new T.Mesh(geo, [back, back, back, back, fm[k], o.both ? fm[(k + 3) % fm.length] : back]); m.position.set(p[0], p[1] + h / 2 + (o.y || 0), p[2]); m.rotation.y = p[3]; m.castShadow = true; m.receiveShadow = true; g.add(m); });
   return g;
 }
 // drapeau qui flotte (plan découpé, animé dans le shader)

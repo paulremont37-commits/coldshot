@@ -55,8 +55,8 @@ export function decorLoop(C, tr, TR, rng, o = {}) {
   W.add(stands(C, sx + 18, 0, 0, -Math.PI / 2, 110, 10, CROWD_COLS, { roof: 1 }));
   const ar = arch(C, tr.W + 3, 5.5, o.archTxt || 'DÉPART · ARRIVÉE'); ar.position.set(sx, tr.y[0], 0); ar.rotation.y = tr.psi[0]; W.add(ar);
   const scr = bigScreen(C, 9, 5); scr.g.position.set(sx - 22, 0, 10); scr.g.rotation.y = Math.PI / 2 + .3; W.add(scr.g);
-  W.add(C.boards(Array.from({ length: 22 }, (_, i) => [sx + tr.W / 2 + 1.5, 0, -95 + i * 9, -Math.PI / 2]), { w: 8.8 }));
-  W.add(C.boards(Array.from({ length: 22 }, (_, i) => [sx - tr.W / 2 - 1.5, 0, -95 + i * 9, Math.PI / 2]), { w: 8.8, off: 2 }));
+  { const L = [], R = [], t2 = {}; for (let d = -100; d <= 100; d += 9.2) { tr.at(d, t2); const nx = Math.cos(t2.psi), nz = -Math.sin(t2.psi), off = tr.W / 2 + 1.6; L.push([t2.x + nx * off, TR.h(t2.x + nx * off, t2.z + nz * off), t2.z + nz * off, t2.psi - Math.PI / 2]); R.push([t2.x - nx * off, TR.h(t2.x - nx * off, t2.z - nz * off), t2.z - nz * off, t2.psi + Math.PI / 2]); }
+    W.add(C.boards(L, { w: 8.6 })); W.add(C.boards(R, { w: 8.6, off: 2 })); }
   W.add(flagRow(C, Array.from({ length: 12 }, (_, i) => [sx - 14, 0, -60 + i * 10, Math.PI / 2]), CODES));
   // spectateurs dans les montées
   const pts = []; for (let i = 0; i < tr.N; i += 2) { if (tr.g[i] < .06 || rng() < .5) continue; const nx = Math.cos(tr.psi[i]), nz = -Math.sin(tr.psi[i]); for (const sd of [-1, 1]) if (rng() < .6) { const d = tr.W / 2 + 2 + rng() * 2.5, x = tr.x[i] + nx * d * sd, z = tr.z[i] + nz * d * sd; pts.push([x, TR.h(x, z), z, tr.psi[i] + (sd > 0 ? -Math.PI / 2 : Math.PI / 2)]); } }
