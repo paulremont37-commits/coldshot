@@ -76,19 +76,25 @@ export default {
       const cs = q => { const a = Math.abs(q), s = Math.sign(q) || 1; if (a <= Wf / 2) return [q, 0, 0]; if (a <= qT) { const th = (a - Wf / 2) / R; return [s * (Wf / 2 + R * Math.sin(th)), R * (1 - Math.cos(th)), th * s]; } return [s * (Wf / 2 + R), R + (a - qT), s * Math.PI / 2]; };
       const yOf = z => -z * Math.tan(alpha);
       // maillage
-      const Q = []; for (let q = -qTop - 8; q <= qTop + 8.01; q += .7) Q.push(q);
-      const rows = Math.ceil((Lp + 60) / 2) + 1, nc = Q.length, P = new Float32Array(rows * nc * 3), idx = [];
-      for (let j = 0; j < rows; j++) { const z = -20 + j * 2; for (let i = 0; i < nc; i++) { const q = Q[i]; let x, h; if (Math.abs(q) > qTop) { const s = Math.sign(q); x = s * (Wf / 2 + R + (Math.abs(q) - qTop)); h = R + vert; } else[x, h] = cs(q); P.set([x, yOf(z) + h, z], (j * nc + i) * 3); } }
+      const E = Wf / 2 + R + 32, sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, taper = z => 1 - sm(Lp + 4, Lp + 38, z);
+      const Qh = []; for (let q = 0; q <= qTop + .01; q += .7) Qh.push(q); if (Qh[Qh.length - 1] < qTop) Qh.push(qTop); [1, 2.5, 5, 9, 14, 20, 26, 32].forEach(d => Qh.push(qTop + d));
+      const Q = [...Qh.slice(1).map(q => -q).reverse(), ...Qh];
+      const Z0 = -60, rows = Math.ceil((Lp + 40 - Z0) / 2) + 1, nc = Q.length, P = new Float32Array(rows * nc * 3), Cc = new Float32Array(rows * nc * 3), idx = [], cc = new T.Color(), cW = new T.Color(0xffffff), cB = new T.Color(0xd2e0ee), cF = new T.Color(0xeef3f8);
+      for (let j = 0; j < rows; j++) { const z = Z0 + j * 2, f = taper(z); for (let i = 0; i < nc; i++) { const q = Q[i], a = Math.abs(q); let x, h, th = 0; if (a > qTop) { const sg = Math.sign(q); x = sg * (Wf / 2 + R + (a - qTop)); h = R + vert; } else[x, h, th] = cs(q); P.set([x, yOf(z) + h * f, z], (j * nc + i) * 3); cc.copy(a > qTop ? cW : a <= Wf / 2 ? cF : cB.clone().lerp(cW, 1 - Math.abs(Math.sin(th)) * .9)); Cc.set([cc.r, cc.g, cc.b], (j * nc + i) * 3); } }
       for (let j = 0; j < rows - 1; j++) for (let i = 0; i < nc - 1; i++) { const a = j * nc + i, b = a + nc; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .7 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).zx/6.;\n#endif'); };
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .7, vertexColors: true }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).zx/6.;\n#endif'); };
       C.glint(m); const pipe = new T.Mesh(g, m); pipe.receiveShadow = true; W.add(pipe);
+      { const B = new C.Builder(), Lc = Lp + 4 + 60, zc = (Lp + 4 - 60) / 2; for (const sd of [-1, 1]) { B.box(.14, .05, Lc / Math.cos(alpha), 0x1f55d6, sd * (Wf / 2 + R + .07), yOf(zc) + R + vert + .03, zc, alpha); B.box(.06, .03, Lc / Math.cos(alpha), 0xE3242B, sd * (Wf / 2 + R + .5), yOf(zc) + R + vert + .02, zc, alpha); } W.add(B.mesh()); }
       // terrain autour, tribunes, panneaux
-      W.add(C.terrain({ w: 500, d: 600, cz: Lp / 2, seg: 90, rep: 14, h: (x, z) => { const a = Math.abs(x); return yOf(Math.max(-20, Math.min(Lp + 40, z))) + (a < Wf / 2 + R + 9 ? -40 : R + vert + Math.max(0, a - Wf / 2 - R - 9) * .12) + (z > Lp + 40 ? -(z - Lp - 40) * .05 : 0); } }));
+      { const sp = E / 8, nX = 88; W.add(C.terrain({ w: sp * nX, d: 640, cz: Lp / 2 - 20, segX: nX, segZ: 110, rep: 14, h: (x, z) => { const a = Math.abs(x), zc = Math.max(Z0, Math.min(Lp + 40, z)), f = taper(zc), out = Math.max(0, a - E) * .12;
+        if (z > Lp + 38) return yOf(zc) - .2 + Math.max(0, a - Wf / 2 - 3) * .22 * (1 - f) + (R + vert) * f + out - (z - Lp - 40 > 0 ? (z - Lp - 40) * .04 : 0);
+        if (z < Z0 + 1) return yOf(zc) + R + vert + out - .1;
+        return a < E - .01 ? yOf(zc) - 40 : yOf(zc) + (R + vert) * f + out; } })); }
       for (const sd of [-1, 1]) { W.add(C.boards(Array.from({ length: 18 }, (_, i) => { const z = 5 + i * 9.5; return [sd * (Wf / 2 + R + .25), yOf(z) + R + vert, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2]; }), { w: 9.2, h: .8, off: sd > 0 ? 0 : 3 })); const pts = []; for (let z = 10; z < Lp; z += .7) for (let r = 0; r < 3; r++) if (rng() < .7) { const x = sd * (Wf / 2 + R + 2.5 + r * .9); pts.push([x, yOf(z) + R + vert + r * .25, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2]); } W.add(C.crowd(pts, CROWD_COLS)); }
       W.add(stands(C, 0, yOf(Lp + 40) + 0, Lp + 55, Math.PI, 60, 10, CROWD_COLS, { roof: 1 }));
       const scr = bigScreen(C, 10, 5.6); scr.g.position.set(24, yOf(Lp + 20) + 1, Lp + 30); scr.g.rotation.y = Math.PI + .6; W.add(scr.g);
-      { const tp = []; for (let i = 0; i < 900; i++) { const x = (rng() < .5 ? -1 : 1) * (Wf / 2 + R + 14 + rng() * 200), z = -60 + rng() * (Lp + 200); tp.push([x, yOf(Math.max(-20, Math.min(Lp + 40, z))) + R + vert + (Math.abs(x) - Wf / 2 - R - 9) * .12, z, .9 + rng() * 1.2]); } W.add(C.forest(tp)); }
+      { const tp = []; for (let i = 0; i < 900; i++) { const x = (rng() < .5 ? -1 : 1) * (Wf / 2 + R + 14 + rng() * 200), z = -60 + rng() * (Lp + 200); const ax = Math.abs(x); if (ax < E + 4 && z > -60) continue; tp.push([x, yOf(Math.max(Z0, Math.min(Lp + 40, z))) + R + vert + Math.max(0, ax - E) * .12, z, .9 + rng() * 1.2]); } W.add(C.forest(tp)); }
       C.env.shadowBox(26);
       // état du rider
       const r = { q: 0, dq: 0, z: 0, vz: 0, airT: 0, inAir: false, y: 0, vy: 0, side: 1, hits: 0, fell: false, pumpOk: 0 };
@@ -124,7 +130,7 @@ export default {
         if (r.z > Lp - 6) endRun(false);
       };
       const pos = new T.Vector3();
-      const world = () => { let x, h; if (r.inAir) { x = r.side * (Wf / 2 + R - .2); h = R + vert + r.y; } else [x, h] = cs(r.q); pos.set(x, yOf(r.z) + h, r.z); return pos; };
+      const world = () => { let x, h; if (r.inAir) { x = r.side * (Wf / 2 + R - .75); h = R + vert + r.y; } else [x, h] = cs(r.q); pos.set(x, yOf(r.z) + h, r.z); return pos; };
       return {
         reset, step, world, r, scr,
         speed: () => Math.hypot(r.vz, r.inAir ? r.vy : r.dq),

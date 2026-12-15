@@ -78,7 +78,7 @@ const post = (() => {
       gl_FragColor = vec4(c / 16. + texture2D(tB, vUv).rgb, 1.); }`);
   const G = { uBloom: { value: .55 }, uSat: { value: 1.1 }, uCon: { value: 1.06 }, uLift: { value: new T.Color(0, 0, 0) }, uGain: { value: new T.Color(1, 1, 1) }, uVig: { value: .22 }, uExp: { value: 1 } };
   const compM = mk(Object.assign({ tD: { value: null }, tB: { value: null }, uT: { value: 0 } }, G), `uniform sampler2D tD; uniform sampler2D tB; uniform float uBloom; uniform float uSat; uniform float uCon; uniform vec3 uLift; uniform vec3 uGain; uniform float uVig; uniform float uExp; uniform float uT; varying vec2 vUv;
-    vec3 sh(vec3 c){ vec3 k = vec3(.78); vec3 o = k + (1. - k) * (1. - exp(-(c - k) / (1. - k))); return mix(c, o, step(k, c)); }
+    vec3 sh(vec3 c){ vec3 k = vec3(.6); vec3 o = k + (1. - k) * (1. - exp(-(c - k) / (1. - k))); return mix(c, o, step(k, c)); }
     void main(){ vec3 c = texture2D(tD, vUv).rgb * uExp + texture2D(tB, vUv).rgb * uBloom;
       c = sh(max(c, 0.));
       float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
