@@ -133,12 +133,12 @@ export const SPORTS = [
     { id: 'halfpipe', name: 'Halfpipe', kind: 'score', fs: 'halfpipe', board: 1, desc: 'Enchaîne les figures d’un mur à l’autre, hauteur et variété.', ref: 92 },
     { id: 'slope', name: 'Slopestyle', kind: 'score', fs: 'slope', board: 1, desc: 'Rails et kickers, une ligne complète.', ref: 88 },
     { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', board: 1, desc: 'Un énorme tremplin, trois sauts, les deux meilleurs comptent.', ref: 180 },
-    { id: 'cross', name: 'Snowboard cross', kind: 'time', mod: 'cross', board: 1, desc: 'Départ à quatre, bosses, virages relevés, contacts.', ref: 72 },
-    { id: 'pgs', name: 'Géant parallèle', kind: 'time', mod: 'parallel', board: 1, desc: 'Duels côte à côte sur deux tracés identiques.', ref: 38 } ] },
+    { id: 'cross', name: 'Snowboard cross', kind: 'time', mod: 'cross', board: 1, desc: 'Départ à quatre, bosses, virages relevés, contacts.', ref: 0 },
+    { id: 'pgs', name: 'Géant parallèle', kind: 'time', mod: 'parallel', board: 1, desc: 'Duels côte à côte sur deux tracés identiques.', ref: 0 } ] },
   { id: 'acro', name: 'Ski acrobatique', disc: 'freestyle', icon: 'acro', mod: 'freestyle', blurb: 'Bosses, sauts acrobatiques, ski cross et figures.', events: [
     { id: 'bosses', name: 'Bosses', kind: 'score', mod: 'moguls', desc: 'Virages dans les bosses, deux sauts notés, chrono.', ref: 84 },
     { id: 'aerials', name: 'Sauts acrobatiques', kind: 'score', fs: 'aerials', desc: 'Un tremplin, des vrilles et des saltos, réception propre.', ref: 125 },
-    { id: 'cross', name: 'Ski cross', kind: 'time', mod: 'cross', desc: 'Quatre skieurs, sauts, virages relevés.', ref: 70 },
+    { id: 'cross', name: 'Ski cross', kind: 'time', mod: 'cross', desc: 'Quatre skieurs, sauts, virages relevés.', ref: 0 },
     { id: 'halfpipe', name: 'Halfpipe', kind: 'score', fs: 'halfpipe', desc: 'Figures à skis dans le halfpipe.', ref: 92 },
     { id: 'slope', name: 'Slopestyle', kind: 'score', fs: 'slope', desc: 'Rails et kickers à skis.', ref: 88 },
     { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', desc: 'Le grand tremplin à skis, les deux meilleurs sauts comptent.', ref: 180 } ] },
@@ -171,7 +171,7 @@ export const SPORTS = [
     { id: 'match', name: 'Match 3 contre 3', kind: 'match', periods: 3, plen: 120, desc: 'Trois périodes de 2 minutes, prolongation si égalité.', ref: 3 },
     { id: 'rapide', name: 'Match express', kind: 'match', periods: 1, plen: 180, desc: 'Une période de 3 minutes.', ref: 2 } ] },
   { id: 'skimo', name: 'Ski-alpinisme', disc: 'neige', icon: 'skimo', mod: 'skimo', blurb: 'Nouveau : montée en peaux, portage, transitions et descente.', events: [
-    { id: 'sprint', name: 'Sprint', kind: 'time', desc: 'Montée, portage à pied, transitions éclair et descente.', ref: 180 } ] },
+    { id: 'sprint', name: 'Sprint', kind: 'time', desc: 'Montée, portage à pied, transitions éclair et descente.', ref: 215 } ] },
 ];
 export const SPORT = Object.fromEntries(SPORTS.map(s => [s.id, s]));
 export const evKey = (s, e) => s + ':' + e;
