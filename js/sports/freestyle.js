@@ -228,7 +228,7 @@ export default {
         speed: () => r.inAir ? Math.hypot(r.vz, r.vy) : r.v,
         world() { pos.set(0, r.y, r.z); return pos; },
         pose() { pos.set(0, r.y, r.z); A.root.position.copy(pos); A.root.rotation.set(r.inAir ? 0 : -Math.atan(slope(r.z)) * -1 * 0 + Math.atan(-slope(r.z)) * 1, 0, 0); A.root.rotation.order = 'YXZ'; if (r.grind) A.root.rotation.z = r.bal * .5; return pos; },
-        cam(dt, p) { if (r.inAir && (k === 'bigair' || k === 'aerials')) { camP.set(-22, p.y + 1, p.z - 4); camL.set(0, p.y, p.z + 2); C.camRig.follow(camP, camL, 4, 8, dt); C.camRig.fov = 40; } else { camP.set(-3.2, p.y + 3.2, p.z - 9); camL.set(0, p.y + .6, p.z + 6); C.camRig.follow(camP, camL, 5, 8, dt); C.camRig.fov = 60; } },
+        cam(dt, p) { if (r.inAir && (k === 'bigair' || k === 'aerials')) { camP.set(-22, p.y + 1, p.z - 4); camL.set(0, p.y, p.z + 2); C.camRig.follow(camP, camL, 4, 8, dt); C.camRig.fov = 40; } else { camP.set(-3.2, Math.max(p.y + 3.2, yAt(p.z - 9) + 2.4), p.z - 9); camL.set(0, p.y + .6, p.z + 6); C.camRig.follow(camP, camL, 5, 8, dt); C.camRig.fov = 60; } },
         get done() { return r.z > Lc - 30; },
         hint: () => r.grind ? [['←+→', 'équilibre sur le rail']] : r.inAir ? [['←+→', 'rotation'], ['↑+↓', 'flip'], ['Maj', 'grab']] : [['Espace', feats.some(f => f.t === 'rail' && f.z0 > r.z && f.z0 - r.z < 6) ? 'monter sur le rail' : 'pousser / pop']],
         get air() { return r.inAir; }, get fell() { return r.fell; },

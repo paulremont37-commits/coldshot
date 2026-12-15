@@ -80,7 +80,7 @@ export default {
         C.pose(A, C.J(J), 18, rdt); A.body.rotation.y = r.air ? r.spin : r.x * -.35; A.body.rotation.x = r.air ? r.flip : 0;
         C.placeShadow(A, r.x, ground, r.z, 1);
         s.focus.set(r.x, y, r.z);
-        const cP = new T.Vector3(r.x * .5 + 3, y + 3.2, r.z - 7.5), cL = new T.Vector3(0, y - 1, r.z + 6);
+        const cP = new T.Vector3(r.x * .5 + 2.2, Math.max(y, base(r.z)) + Math.tan(ang) * 7.5 + 2.6, r.z - 7.5), cL = new T.Vector3(0, base(r.z + 6) + .6, r.z + 6); cP.y = Math.max(cP.y, h(cP.x, cP.z) + 1.8);
         if (st === 'done') { cP.set(12, h(0, L) + 5, L + 10); cL.set(0, h(0, L), L); }
         C.camRig.follow(cP, cL, 6, 8, rdt); C.camRig.fov = 60;
         s._snd || (s._snd = { g: C.audio.loop('glide'), c: C.audio.loop('crowd') }); s._snd.g.set(r.air ? 0 : .5, .9 + comp); s._snd.c.set(.35, 1);

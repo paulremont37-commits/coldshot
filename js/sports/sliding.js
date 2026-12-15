@@ -137,7 +137,7 @@ export default {
         // caméra : derrière le traîneau, ou caméra de virage
         at(S.s - 5.5, tmp2); const n2x = Math.cos(tmp2.h), n2z = -Math.sin(tmp2.h);
         camP.set(tmp2.x + n2x * lat * .6, tmp2.y + 1.5 + up * .7, tmp2.z + n2z * lat * .6);
-        if (S.s < 5.5) { const back = 5.5 - S.s, p0 = P[0]; camP.x -= Math.sin(p0.h) * back; camP.z -= Math.cos(p0.h) * back; camP.y += back * .02; } // avant la piste : on recule dans l'axe du départ at(S.s + 6, tmp2); camL.set(tmp2.x, tmp2.y + .4, tmp2.z);
+        if (S.s < 5.5) { const back = 5.5 - S.s, p0 = P[0]; camP.x -= Math.sin(p0.h) * back; camP.z -= Math.cos(p0.h) * back; camP.y += back * .02; } /* avant la piste : recul dans l'axe du départ */ at(S.s + 6, tmp2); camL.set(tmp2.x, tmp2.y + .4, tmp2.z);
         if (stt === 'out' && endT > 1.5) { const p = P[finish + 10]; camP.set(p.x + Math.cos(p.h) * 9, p.y + 4, p.z - Math.sin(p.h) * 9); camL.copy(focus); }
         C.camRig.follow(camP, camL, 9, 12, rdt); C.camRig.fov = 58 + Math.min(16, S.v * .3);
         s._snd || (s._snd = { r: C.audio.loop('rumble'), i: C.audio.loop('scrape'), c: C.audio.loop('crowd') });

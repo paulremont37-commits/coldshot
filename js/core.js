@@ -262,8 +262,11 @@ const SKIN = [0xe8c4a0, 0xd8a77f, 0xc08a62, 0x8d5a3b, 0xf0d2b6];
 function bibTex(num, col) { return ctex(128, 128, (c, w, h) => { c.fillStyle = '#F3F6F8'; c.fillRect(0, 0, w, h); c.fillStyle = col || '#FF3D2E'; c.fillRect(0, 0, w, 20); c.fillStyle = '#0a0e12'; c.font = 'italic 800 84px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(num ?? ''), w / 2, 74); }); }
 function nameTag(txt, col, flagCanvas) {
   const t = ctex(320, 64, c => { c.fillStyle = 'rgba(8,12,17,.85)'; c.beginPath(); c.moveTo(10, 8); c.lineTo(320, 8); c.lineTo(310, 56); c.lineTo(0, 56); c.fill(); c.fillStyle = col; c.fillRect(8, 8, 8, 48); let x = 26; if (flagCanvas) { c.drawImage(flagCanvas, 26, 16, 48, 32); x = 84; } c.fillStyle = '#F3F6F8'; c.font = 'italic 700 34px "Barlow Condensed",sans-serif'; c.textBaseline = 'middle'; c.fillText(txt, x, 33); });
-  const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, transparent: true, depthTest: false })); s.scale.set(2.6, .52, 1); s.position.y = 2.5; s.renderOrder = 10; return s;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, transparent: true, depthTest: true })); s.scale.set(1.9, .38, 1); s.position.y = 2.35; s.renderOrder = 10;
+  s.onBeforeRender = (r, sc, camera) => { const d = camera.position.distanceTo(s.getWorldPosition(_tagV)); s.material.opacity = d < 6 ? 0 : d < 9 ? (d - 6) / 3 : d > 40 ? 0 : d > 32 ? (40 - d) / 8 : 1; };
+  return s;
 }
+const _tagV = new T.Vector3();
 const JKEYS = ['py', 'pz', 'tor', 'ty', 'tz', 'hx', 'sLx', 'sRx', 'sLz', 'sRz', 'eL', 'eR', 'poL', 'poR', 'tLx', 'tRx', 'tLz', 'tRz', 'tLy', 'tRy', 'kL', 'kR', 'aLx', 'aRx', 'aLz', 'aRz', 'bx', 'by', 'bz', 'byaw', 'hy'];
 const JDEF = { py: .95, pz: 0, tor: .08, ty: 0, tz: 0, hx: 0, sLx: -.15, sRx: -.15, sLz: .12, sRz: .12, eL: -.25, eR: -.25, poL: .15, poR: .15, tLx: -.02, tRx: -.02, tLz: .04, tRz: .04, tLy: 0, tRy: 0, kL: .06, kR: .06, aLx: 0, aRx: 0, aLz: 0, aRz: 0, bx: 0, by: 0, bz: 0, byaw: 0, hy: 0 };
 function J(o) { const j = Object.assign({}, JDEF); if (o) Object.assign(j, o); return j; }

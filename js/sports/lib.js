@@ -60,7 +60,7 @@ export function netAlong(C, pts, h = 3, o = {}) {
   const n = pts.length; const P = new Float32Array(n * 2 * 3), UV = new Float32Array(n * 2 * 2), idx = []; let d = 0;
   for (let i = 0; i < n; i++) { const p = pts[i]; if (i) d += Math.hypot(p[0] - pts[i - 1][0], p[2] - pts[i - 1][2]); P.set([p[0], p[1], p[2], p[0], p[1] + h, p[2]], i * 6); UV.set([d / 3, 0, d / 3, h / 3], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(UV, 2)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: netTexF(C), transparent: true, side: T.DoubleSide, depthWrite: false, alphaTest: .1, color: o.color || 0xffffff }));
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: netTexF(C), transparent: false, side: T.DoubleSide, alphaTest: .45, color: o.color || 0xffffff }));
   return m;
 }
 
@@ -85,4 +85,4 @@ export function tvCut(C, list) { // alterne des plans fixes : list de fonctions(
   let i = 0, t = 0; return { update(dt) { t += dt; }, next() { i = (i + 1) % list.length; t = 0; }, get i() { return i; }, get t() { return t; }, cur() { return list[i](t); } };
 }
 export const kmh = v => Math.round(v * 3.6);
-export function athleteFor(C, a, kit, o = {}) { const k = (COUNTRIES[a.country] || COUNTRIES.FRA).k; const kc = a.me ? { suit: a.suit, acc: a.acc, acc2: a.acc2 } : { suit: k[0], acc: k[1], acc2: k[2] }; return C.athlete(Object.assign({ kit, num: a.num, ...kc, tag: o.tag ? a.name : null, flag: o.tag ? flagCanvas(a.country, 60, 40) : null }, o)); }
+export function athleteFor(C, a, kit, o = {}) { const k = (COUNTRIES[a.country] || COUNTRIES.FRA).k; const kc = a.me ? { suit: a.suit, acc: a.acc, acc2: a.acc2 } : { suit: k[0], acc: k[1], acc2: k[2] }; const { tag, ...rest } = o; return C.athlete(Object.assign({ kit, num: a.num, ...kc }, rest, { tag: tag ? a.name : null, flag: tag ? flagCanvas(a.country, 60, 40) : null })); }
