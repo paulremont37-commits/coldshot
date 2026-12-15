@@ -174,7 +174,7 @@ export async function jumpSession(C, E, cfg, opt = {}) {
   const myJ = []; let round = 0, jumpIdx = 0;
   const A = athleteFor(C, { ...me, me: 1 }, 'jump'); W.add(A.root);
   const J = new Jumper(H, hill);
-  const fx = spray(C, 300);
+  const fx = spray(C, 300, { trail: cfg.me && cfg.me.look && cfg.me.look.trail });
   let st = 'ready', windNow = 0, windSide = 0, gate = 0, tAfter = 0, lastScore = null;
   const newWind = () => { windNow = Math.round((rng() - .42) * (C.env.cur.wind * 4 + .8) * 10) / 10; windSide = (rng() - .5) * C.env.cur.wind * 2; };
   newWind();

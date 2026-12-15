@@ -32,7 +32,7 @@ export default {
       for (let i = 0; i < rows; i++) { const p = P[i], nx = Math.cos(p.h), nz = -Math.sin(p.h); const mL = wallMax(p.k, 1), mR = wallMax(p.k, -1); for (let j = 0; j <= segs; j++) { const f = j / segs, ph = -mR + f * (mL + mR); const lat = Rc * Math.sin(ph), up = Rc * (1 - Math.cos(ph)); Pp.set([p.x + nx * lat, p.y + up, p.z + nz * lat], (i * (segs + 1) + j) * 3); const ice = Math.abs(ph) < .95; Cc.set(ice ? [.86, .93, .98] : [.8, .86, .9], (i * (segs + 1) + j) * 3); } }
       for (let i = 0; i < rows - 1; i++) for (let j = 0; j < segs; j++) { const a = i * (segs + 1) + j, b = a + segs + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Pp, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new T.MeshStandardMaterial({ map: C.TEX.ice(), vertexColors: true, roughness: .24, metalness: 0, envMapIntensity: .9, side: T.DoubleSide }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/5.;\n#endif'); };
+      const m = new T.MeshStandardMaterial({ map: C.TEX.ice(), vertexColors: true, roughness: .34, metalness: 0, envMapIntensity: .8, side: T.DoubleSide }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/5.;\n#endif'); };
       const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; W.add(mesh);
       // murs extérieurs en béton + rebords rouges
       const B = new C.Builder(); for (let i = 0; i < rows - 3; i += 3) { const p = P[i], q = P[i + 3]; for (const sd of [1, -1]) { const mx = wallMax(p.k, sd); const lat = sd * Rc * Math.sin(mx), up = Rc * (1 - Math.cos(mx)); const nx = Math.cos(p.h), nz = -Math.sin(p.h); B.box(.12, .1, 3.05, sd > 0 ? 0xE3242B : 0x1f55d6, p.x + nx * lat * 1.02, p.y + up + .04, p.z + nz * lat * 1.02, 0, p.h, 0); B.box(.3, up + 1.2, 3.05, 0x8e9aa5, p.x + nx * (lat + sd * .3), p.y + (up - 1.2) / 2, p.z + nz * (lat + sd * .3), 0, p.h, 0); } if (i % 60 === 0 && i > 30 && i < rows - 40) { const nx = Math.cos(p.h), nz = -Math.sin(p.h); for (const sd of [1, -1]) B.box(.15, 4, .15, 0x2a3138, p.x + nx * sd * 3, p.y + 2, p.z + nz * sd * 3); B.box(6.4, .15, 3, 0x56616c, p.x, p.y + 4, p.z, 0, p.h, 0); } }
@@ -50,17 +50,17 @@ export default {
     const scrP = P[finish + 30], scr = bigScreen(C, 9, 5); scr.g.position.set(scrP.x - Math.cos(scrP.h) * 12, scrP.y, scrP.z + Math.sin(scrP.h) * 12); scr.g.rotation.y = scrP.h + Math.PI / 2; W.add(scr.g);
     C.env.shadowBox(18);
     // ---- traîneau et athlètes
-    const me = cfg.me, kc = { suit: me.suit, acc: me.acc, acc2: me.acc2 };
+    const me = cfg.me, kc = { suit: me.suit, acc: me.acc, acc2: me.acc2 }, LS = me.look && me.look.sled && me.look.sled.c, sC = LS ? { b: LS[0], s: LS[1], a: LS[2] } : { b: kc.suit, s: kc.acc2, a: kc.acc };
     const sledG = new T.Group(); W.add(sledG);
     const crewA = [];
     if (sled === 'bob') {
       const B = new C.Builder(); const L = crew === 4 ? 3.8 : crew === 2 ? 2.9 : 2.6;
-      B.add(new T.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), kc.suit, 0, .3, L * .32, -Math.PI / 2, 0, 0, .42, .45, L * .3);
-      B.box(.84, .42, L * .62, kc.suit, 0, .45, -L * .05); B.box(.86, .08, L * .62, kc.acc2, 0, .68, -L * .05); B.box(.8, .1, L * .9, 0x2a3138, 0, .2, 0);
+      B.add(new T.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), sC.b, 0, .3, L * .32, -Math.PI / 2, 0, 0, .42, .45, L * .3);
+      B.box(.84, .42, L * .62, sC.b, 0, .45, -L * .05); B.box(.86, .08, L * .62, sC.s, 0, .68, -L * .05); B.box(.8, .1, L * .9, 0x2a3138, 0, .2, 0);
       for (const sd of [1, -1]) { B.box(.05, .05, L * .45, 0xc9d3db, sd * .33, .04, L * .22); B.box(.05, .05, L * .45, 0xc9d3db, sd * .33, .04, -L * .25); }
-      B.box(.9, .02, .5, kc.acc, 0, .67, L * .3); const m = B.mesh(C.vcMat({ roughness: .3, metalness: .2 })); m.castShadow = true; sledG.add(m);
-      for (let i = 0; i < crew; i++) { const a = C.athlete({ kit: 'luge', ...kc, num: i + 1 }); if (a.sled) a.sled.visible = false; a.root.position.set(0, .25, L * .12 - i * .62); sledG.add(a.root); crewA.push(a); }
-    } else { const a = C.athlete({ kit: sled, ...kc, num: 1 }); sledG.add(a.root); crewA.push(a); if (sled === 'luge' && crew === 2) { const b = C.athlete({ kit: 'luge', ...kc, num: 2 }); b.sled.visible = false; b.root.position.set(0, .2, .35); sledG.add(b.root); crewA.push(b); } }
+      B.box(.9, .02, .5, sC.a, 0, .67, L * .3); const m = B.mesh(C.vcMat(me.look && me.look.sled && me.look.sled.metal ? { roughness: .15, metalness: .85 } : { roughness: .3, metalness: .2 })); m.castShadow = true; sledG.add(m);
+      for (let i = 0; i < crew; i++) { const a = C.athlete({ kit: 'luge', ...kc, num: i + 1, look: i === 0 ? me.look : undefined }); if (a.sled) a.sled.visible = false; a.root.position.set(0, .25, L * .12 - i * .62); sledG.add(a.root); crewA.push(a); }
+    } else { const a = C.athlete({ kit: sled, ...kc, num: 1, look: me.look }); sledG.add(a.root); crewA.push(a); if (sled === 'luge' && crew === 2) { const b = C.athlete({ kit: 'luge', ...kc, num: 2 }); b.sled.visible = false; b.root.position.set(0, .2, .35); sledG.add(b.root); crewA.push(b); } }
     const pusher = sled === 'bob' ? crewA : crewA.slice(0, 1);
     const fx = spray(C, 200, { color: 0xe6f6ff, size: .12 });
     // ---- physique

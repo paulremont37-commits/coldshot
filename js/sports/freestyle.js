@@ -34,7 +34,7 @@ export default {
     const me = cfg.me;
     const A = athleteFor(C, { ...me, me: 1 }, board ? 'board' : 'alpine'); W.add(A.root);
     if (!board) { A.aL.hand.visible = A.aR.hand.visible = kind !== 'aerials'; }
-    const fx = spray(C, 400);
+    const fx = spray(C, 400, { trail: cfg.me && cfg.me.look && cfg.me.look.trail });
     const field = cfg.field.slice(0, 11);
     const runsN = kind === 'bigair' ? 3 : 2;
     // scores des adversaires
@@ -82,7 +82,7 @@ export default {
       for (let j = 0; j < rows - 1; j++) for (let i = 0; i < nc - 1; i++) { const a = j * nc + i, b = a + nc; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
       const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .7 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).zx/6.;\n#endif'); };
-      const pipe = new T.Mesh(g, m); pipe.receiveShadow = true; W.add(pipe);
+      C.glint(m); const pipe = new T.Mesh(g, m); pipe.receiveShadow = true; W.add(pipe);
       // terrain autour, tribunes, panneaux
       W.add(C.terrain({ w: 500, d: 600, cz: Lp / 2, seg: 90, rep: 14, h: (x, z) => { const a = Math.abs(x); return yOf(Math.max(-20, Math.min(Lp + 40, z))) + (a < Wf / 2 + R + 9 ? -40 : R + vert + Math.max(0, a - Wf / 2 - R - 9) * .12) + (z > Lp + 40 ? -(z - Lp - 40) * .05 : 0); } }));
       for (const sd of [-1, 1]) { W.add(C.boards(Array.from({ length: 18 }, (_, i) => { const z = 5 + i * 9.5; return [sd * (Wf / 2 + R + .25), yOf(z) + R + vert, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2]; }), { w: 9.2, h: .8, off: sd > 0 ? 0 : 3 })); const pts = []; for (let z = 10; z < Lp; z += .7) for (let r = 0; r < 3; r++) if (rng() < .7) { const x = sd * (Wf / 2 + R + 2.5 + r * .9); pts.push([x, yOf(z) + R + vert + r * .25, z, sd > 0 ? -Math.PI / 2 : Math.PI / 2]); } W.add(C.crowd(pts, CROWD_COLS)); }
@@ -175,7 +175,7 @@ export default {
       for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(P, 3)); gg.setIndex(idx); gg.computeVertexNormals();
       const mm = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); mm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/7.;\n#endif'); };
-      const surf = new T.Mesh(gg, mm); surf.receiveShadow = true; W.add(surf);
+      C.glint(mm); const surf = new T.Mesh(gg, mm); surf.receiveShadow = true; W.add(surf);
       // flancs des sauts (murs de neige sous les tremplins), rails
       for (const f of feats) { if (f.t === 'kick') { const lz = f.lipZ; B.box(Wd * .5, Math.max(.5, f.lipY - yAt(lz + 1) + .2), 1.2, 0xdce6ee, 0, (f.lipY + yAt(lz + 1)) / 2, lz + .5); B.box(Wd * .5 + .1, .08, .4, 0x1f55d6, 0, f.lipY + .02, lz - .2, f.lip * D2R); } else { const L = f.z1 - f.z0, a = -f.ang * D2R; const mz = (f.z0 + f.z1) / 2, my = yAt(mz) + f.h; B.box(.06, .08, L, 0xc9d3db, 0, my, mz, -a); for (let q = 0; q <= 3; q++) { const zz = f.z0 + q / 3 * L; B.box(.08, f.h, .08, 0x2a3138, 0, yAt(zz) + f.h / 2, zz); } } }
       if (B.parts.length) { const fm = B.mesh(C.vcMat({ roughness: .4, metalness: .3 })); fm.castShadow = true; fm.receiveShadow = true; W.add(fm); }
@@ -184,7 +184,7 @@ export default {
       const ys = zz => { const f = clamp(zz - Z0, 0, YS.length - 1.001), q = f | 0, u = f - q; return YS[q] + (YS[q + 1] - YS[q]) * u; };
       const sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
       const Fh = (x, zz) => { const a = Math.abs(x), zc = clamp(zz, -20, Lc + 20), b = sm(Wd / 2, Wd / 2 + 22, a); return yAt(zc) * (1 - b) + ys(zc) * b + Math.max(0, a - Wd / 2) * .16 + (zz > Lc + 20 ? -(zz - Lc - 20) * .04 : 0); };
-      { const offs = [0, .6, 1.6, 3, 5, 7.5, 10.5, 14, 18, 22.5, E - Wd / 2], nz2 = Math.ceil(Lc + 40) + 1, mmS = new T.MeshStandardMaterial({ map: C.TEX.snow(), roughness: .86, envMapIntensity: .45 }); mmS.onBeforeCompile = mm.onBeforeCompile;
+      { const offs = [0, .6, 1.6, 3, 5, 7.5, 10.5, 14, 18, 22.5, E - Wd / 2], nz2 = Math.ceil(Lc + 40) + 1, mmS = new T.MeshStandardMaterial({ map: C.TEX.snow(), roughness: .86, envMapIntensity: .45 }); mmS.onBeforeCompile = mm.onBeforeCompile; mmS.customProgramCacheKey = mm.customProgramCacheKey;
         for (const sd of [-1, 1]) { const P2 = new Float32Array(nz2 * offs.length * 3), id2 = []; for (let j = 0; j < nz2; j++) { const zz = -20 + j; offs.forEach((o, i2) => { const x = sd * (Wd / 2 + o); P2.set([x, o === 0 ? yAt(zz) : Fh(x, zz), zz], (j * offs.length + i2) * 3); }); }
           for (let j = 0; j < nz2 - 1; j++) for (let i2 = 0; i2 < offs.length - 1; i2++) { const a = j * offs.length + i2, b = a + offs.length; if (sd > 0) id2.push(a, a + 1, b, a + 1, b + 1, b); else id2.push(a, b, a + 1, a + 1, b, b + 1); }
           const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.BufferAttribute(P2, 3)); g2.setIndex(id2); g2.computeVertexNormals(); const sh = new T.Mesh(g2, mmS); sh.receiveShadow = true; W.add(sh); } }

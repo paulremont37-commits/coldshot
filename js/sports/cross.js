@@ -39,7 +39,7 @@ export default {
       for (let i = 0; i < n - 1; i++) for (let j = 0; j < nc - 1; j++) { const a = i * nc + j, b = a + nc; idx.push(a, b, a + 1, a + 1, b, b + 1); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
       const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/7.;\n#endif'); };
-      const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; W.add(mesh); }
+      C.glint(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; W.add(mesh); }
     // terrain, filets, public, arrivée
     const near = (x, z) => { let bi = 0, bd = 1e18; for (let i = 0; i <= CR.L; i += 3) { const d = (CR.X[i] - x) ** 2 + (CR.Z[i] - z) ** 2; if (d < bd) { bd = d; bi = i; } } return [bi, Math.sqrt(bd)]; };
     W.add(C.terrain({ w: 420, d: CR.Z[CR.L] + 200, cz: CR.Z[CR.L] / 2, seg: 110, rep: 14, h: (x, z) => { const [i, d] = near(x, z); return CR.Y[i] + Math.max(0, d - CR.W / 2 - 2) * .22 - (d < EDGE - 1.5 ? 12 : 0); } }));

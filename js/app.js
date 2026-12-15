@@ -1,5 +1,7 @@
 // Coldshot Winter Games — écrans, lancement des épreuves, résultats, médailles
 import C, { T, U, $, $$, store } from './core.js';
+import { initLocker, playerLook, profileCard, ACC } from './locker.js';
+import { reward, saveLoadout } from './account.js';
 import { COUNTRIES, CODES, flagHTML, flagCanvas, ICONS, SPORTS, SPORT, findEv, ALL_EVENTS, DIFF, WEATHER_OUT, makeField, teamName } from './data.js';
 const { esc, fmt } = U;
 export const APP = {};
@@ -9,7 +11,8 @@ window.__APP = APP;
 const prof = Object.assign({ name: 'Toi', country: 'FRA', variant: 0 }, store.get('profile', {}));
 const saveProf = () => store.set('profile', prof);
 export function kitColors(code, variant = 0) { const k = (COUNTRIES[code] || COUNTRIES.FRA).k; return variant === 1 ? { suit: k[1], acc: k[0], acc2: k[2] } : variant === 2 ? { suit: 0x0d1117, acc: k[0], acc2: k[1] } : { suit: k[0], acc: k[1], acc2: k[2] }; }
-APP.prof = prof; APP.kitColors = kitColors;
+APP.prof = prof; APP.kitColors = kitColors; APP.saveProf = saveProf;
+const myName = () => ACC.logged ? ACC.profile.pseudo : prof.name;
 
 // ---------------------------------------------------------------- records
 const REC = store.get('rec', {});
@@ -27,7 +30,7 @@ APP.REC = REC;
 // ---------------------------------------------------------------- vue : hub
 const view = $('#view');
 let curView = 'home';
-function setTab(v) { curView = v; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); render(); view.scrollTop = 0; }
+function setTab(v) { if (APP.onTab) APP.onTab(v); curView = v; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); render(); view.scrollTop = 0; }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { C.audio.sfx.click(); setTab(b.dataset.v); } });
 function sndIcon() { $('#sndBtn').innerHTML = C.audio.on ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2"/></svg>'; }
 $('#sndBtn').addEventListener('click', () => { C.audio.toggle(); sndIcon(); }); sndIcon();
@@ -40,7 +43,7 @@ function medCount() { return `<span class="med g">${MED.g}</span> <span class="m
 const VIEWS = {
   home: () => `<div class="wrap"><div class="hero"><span class="kick">16 disciplines · ${ALL_EVENTS.length} épreuves</span><h1 class="h1">Les Jeux d’hiver<br>dans ton navigateur</h1><p>Ski alpin, saut, fond, biathlon, bob, luge, skeleton, snowboard, freestyle, patinage, short-track, curling et hockey. Bats tes records, vise l’or avec ton pays, ou organise un tournoi en ligne avec tes potes.</p>
     <div class="row"><button class="btn r" data-go="games">Lancer les Jeux</button><button class="btn w" data-go="online">Tournoi entre potes</button><button class="btn g" data-go="train">S’entraîner</button></div>
-    <div class="row note">${flagHTML(prof.country)} <span>${esc(prof.name)} · ${esc(teamName(prof.country))}</span> <span style="margin-left:12px">${medCount()}</span></div></div>
+    <div class="row" style="gap:14px;align-items:center"><button class="pbtn" data-go="casier">${profileCard(true)}</button><span>${medCount()}</span></div></div>
     <h2 class="h2">Épreuve rapide</h2>${sportGrid('quick')}</div>`,
   train: () => `<div class="wrap"><div class="hero"><span class="kick">Entraînement</span><h1 class="h1">Choisis un sport</h1><p>Tutoriel au départ, essais illimités, réglages libres. Tes meilleurs essais comptent pour tes records.</p></div>${sportGrid('train')}</div>`,
   games: () => gamesView(),
@@ -49,7 +52,7 @@ const VIEWS = {
   profile: () => profileView(),
 };
 function render() { const f = VIEWS[curView] || VIEWS.home; const html = f(); if (view.__h === html && view.__v === curView) return; const focusId = document.activeElement && document.activeElement.id, val = focusId && document.activeElement.value; view.__h = html; view.__v = curView; view.innerHTML = html; if (focusId) { const el = document.getElementById(focusId); if (el) { el.value = val; el.focus(); } } if (APP['after_' + curView]) APP['after_' + curView](); }
-APP.render = render; APP.setTab = setTab;
+APP.render = render; APP.setTab = setTab; APP.VIEWS = VIEWS; APP.curView = () => curView;
 
 view.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-act],[data-ev],[data-x]'); if (!b) return; const d = b.dataset;
@@ -95,8 +98,8 @@ export async function launch(key, o = {}) {
   if (!wx) { wx = WEATHER_OUT[Math.floor(rng() * WEATHER_OUT.length)]; if (sp.disc === 'glace') wx = 'salle'; }
   if (sp.disc === 'glace') wx = 'salle';
   const diffK = (DIFF[o.diff] || DIFF.normal).k;
-  const cfg = Object.assign({ mode: 'quick', seed, rng, wx, diff: o.diff || 'normal', diffK, me: { name: prof.name, country: prof.country, num: 1, ...kitColors(prof.country, prof.variant) }, auto: !!o.auto || !!window.__AUTO }, o); cfg.auto = !!o.auto || !!window.__AUTO;
-  cfg.field = o.field || makeField(U.rng(seed + 1), o.solo ? 0 : (o.nAI ?? 30), sp.disc, { boost: diffK, exclude: [prof.name] });
+  const cfg = Object.assign({ mode: 'quick', seed, rng, wx, diff: o.diff || 'normal', diffK, me: { name: myName(), country: prof.country, num: 1, ...kitColors(prof.country, prof.variant), look: playerLook() }, auto: !!o.auto || !!window.__AUTO }, o); cfg.auto = !!o.auto || !!window.__AUTO;
+  cfg.field = o.field || makeField(U.rng(seed + 1), o.solo ? 0 : (o.nAI ?? 30), sp.disc, { boost: diffK, exclude: [myName()] });
   cfg.kit = c => kitColors(c, 0);
   try {
     const mod = await loadMod(modName);
@@ -170,6 +173,11 @@ function showResults(o) {
   const acts = cfg.mode === 'online' ? `<button class="btn r" data-r="lobby">Voir le classement du salon</button>` : cfg.mode === 'games' ? `<button class="btn r" data-r="next">Suite des Jeux</button><button class="btn g" data-r="again">Recommencer</button>` : `<button class="btn r" data-r="again">Rejouer</button><button class="btn g" data-r="hub">Retour</button>`;
   el.innerHTML = `<div class="card"><span class="kick">${esc(sp.name)} · ${esc(ev.name)}</span>${medName ? ` <span class="kick" style="background:var(--${['', 'gold', 'silver', 'bronze'][o.medal]});color:#0a0e12">${medName}</span>` : ''}<div class="hd" style="margin-top:14px">${head}</div>${recLine}${refLine}${rows}<div class="acts">${o.medal && o.kind !== 'match' && o.ents.length > 2 ? '<button class="btn w" data-r="pod">Podium</button>' : ''}${acts}</div></div>`;
   if (o.medal === 1) C.audio.sfx.cheer(.6); else if (o.medal) C.audio.sfx.cheer(.35);
+  if (ACC.logged && !cfg.auto && !cfg.rewarded) {
+    cfg.rewarded = 1; const lv0 = ACC.level; const card = el.querySelector('.card'); const g = document.createElement('div'); g.className = 'gain'; g.textContent = 'Calcul des gains…'; card.insertBefore(g, card.querySelector('.acts'));
+    const n = o.kind === 'match' ? 3 : Math.max(1, o.ents.length), rank = o.kind === 'match' ? (o.res.win ? 1 : o.res.draw ? 2 : 3) : (o.me && o.me.dnf ? n : (o.place || n));
+    reward(cur ? cur.key : '', rank, n, !!o.pb, cfg.mode).then(r => { if (!r) { g.textContent = 'Gains non enregistrés (pas de connexion au serveur)'; return; } if (!r.coins && r.note) { g.textContent = 'Pas de gains : épreuve trop courte'; return; } g.innerHTML = `<b>+${r.coins}</b> pièces · <b>+${r.xp}</b> XP${ACC.level > lv0 ? ` · <b style="color:var(--gold)">Niveau ${ACC.level} du pass atteint !</b> Récupère ta récompense dans le Casier.` : ''}`; });
+  }
 }
 $('#res').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const a = b.dataset.r;
   if (a === 'again') { $('#res').hidden = true; restart(); }
@@ -189,14 +197,14 @@ function podium(o) {
   const nums = [['1', 0, 1.205], ['2', -2.3, .805], ['3', 2.3, .555]]; nums.forEach(([n, x, y]) => { const t = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: C.label(n, 128, 128, 110, null, '#0a0e12'), transparent: true })); t.position.set(x, y / 2, 1.01); W.add(t); });
   const fl = C.terrain({ w: 300, d: 300, seg: 8, h: () => 0 }); W.add(fl);
   const pos = [[0, 1.2], [-2.3, .8], [2.3, .55]];
-  const ath = top.map((e, i) => { const k = kitColors(e.country, 0); const a = C.athlete({ kit: 'none', ...k, num: i + 1, tag: e.name, flag: flagCanvas(e.country, 60, 40) }); a.root.position.set(pos[i][0], pos[i][1], 0); W.add(a.root); return a; });
+  const ath = top.map((e, i) => { const k = kitColors(e.country, 0); const a = C.athlete({ kit: 'none', ...k, num: i + 1, tag: e.name, flag: flagCanvas(e.country, 60, 40), look: e.me ? playerLook() : undefined }); a.isMe = !!e.me; a.root.position.set(pos[i][0], pos[i][1], 0); W.add(a.root); return a; });
   // mâts et drapeaux
   const flags = top.map((e, i) => { const x = [0, -2.3, 2.3][i]; const mast = new T.Mesh(new T.CylinderGeometry(.04, .04, 8, 8), C.mat(0xc9d3db, { metalness: .6, roughness: .3 })); mast.position.set(x * 1.6, 4, -4); W.add(mast); const f = C.flagMesh(new T.CanvasTexture(flagCanvas(e.country, 120, 80)), 1.8, 1.2); f.position.set(x * 1.6, 1, -4); W.add(f); return f; });
   const cr = []; for (let r = 0; r < 6; r++) for (let i = 0; i < 40; i++) { const a = -1.1 + i / 39 * 2.2, R = 12 + r * 1.1; cr.push([Math.sin(a) * R, r * .5, Math.cos(a) * R, a + Math.PI]); }
   W.add(C.crowd(cr, [0xFF3D2E, 0x2F6FE4, 0xF3F6F8, 0xFFC93C, 0x1E9E54]));
   C.crowdU.uX.value = 1;
   let t = 0; C.audio.sfx.cheer(.6);
-  const s = { controls: [], noPause: true, focus: new T.Vector3(0, 1, 0), update(dt) { t += dt; flags.forEach((f, i) => { f.position.y = Math.min(7.2 - i * .4, 1 + t * .9); }); }, frame(rdt) { ath.forEach((a, i) => { C.pose(a, C.J(i === 0 ? { sLx: -2.9 + Math.sin(t * 5) * .15, sRx: -2.9 - Math.sin(t * 5) * .15, eL: -.2, eR: -.2, sLz: .3, sRz: .3 } : { sLx: -.3, sRx: -2.6 + Math.sin(t * 3 + i) * .2, eR: -.3 }), 8, rdt); a.root.rotation.y = 0; }); const ang = Math.sin(t * .25) * .5; C.camRig.follow(new T.Vector3(Math.sin(ang) * 9, 2.6, Math.cos(ang) * 9), new T.Vector3(0, 1.6, 0), 2, 3, rdt); }, dispose() { } };
+  const s = { controls: [], noPause: true, focus: new T.Vector3(0, 1, 0), update(dt) { t += dt; flags.forEach((f, i) => { f.position.y = Math.min(7.2 - i * .4, 1 + t * .9); }); }, frame(rdt) { ath.forEach((a, i) => { if (a.isMe) { const J = C.celebPose(a.look.celeb, t); C.pose(a, J, 8, rdt); a.root.rotation.y = 0; return; } C.pose(a, C.J(i === 0 ? { sLx: -2.9 + Math.sin(t * 5) * .15, sRx: -2.9 - Math.sin(t * 5) * .15, eL: -.2, eR: -.2, sLz: .3, sRz: .3 } : { sLx: -.3, sRx: -2.6 + Math.sin(t * 3 + i) * .2, eR: -.3 }), 8, rdt); a.root.rotation.y = 0; }); const ang = Math.sin(t * .25) * .5; C.camRig.follow(new T.Vector3(Math.sin(ang) * 9, 2.6, Math.cos(ang) * 9), new T.Vector3(0, 1.6, 0), 2, 3, rdt); }, dispose() { } };
   C.camRig.snap(new T.Vector3(0, 3, 12), new T.Vector3(0, 1.6, 0)); C.start(s); $('#hud').hidden = true;
   const el = $('#pod'); el.hidden = false; el.innerHTML = `<div class="cap"><div class="h4">${esc(sp.name)} · ${esc(ev.name)}</div><div class="h1">${flagHTML(top[0].country)} ${esc(top[0].name)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn r" id="podBack">Continuer</button></div></div>`;
   $('#podBack').onclick = () => { el.hidden = true; C.stop(); if (cur && cur.cfg.mode === 'games') { cur = null; backToHub('games'); } else { cur = null; backToHub(); } };
@@ -242,8 +250,8 @@ APP.x_play = b => launch(b.dataset.k, { mode: 'quick', diff: store.get('opts', {
 // ---------------------------------------------------------------- profil et réglages
 function profileView() {
   const k = v => kitColors(prof.country, v);
-  return `<div class="wrap"><div class="hero"><span class="kick">Profil</span><h1 class="h1">${esc(prof.name)}</h1></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><div class="h4">Pseudo</div><input id="pName" class="inp" maxlength="14" value="${esc(prof.name)}">
+  return `<div class="wrap"><div class="hero"><span class="kick">Profil</span><h1 class="h1">${esc(myName())}</h1></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><div class="h4">Pseudo</div>${ACC.logged ? `<div class="h3">${esc(ACC.profile.pseudo)}</div><p class="note">Pseudo de ton compte en ligne.</p>` : `<input id="pName" class="inp" maxlength="14" value="${esc(prof.name)}">`}
     <div class="h4" style="margin-top:16px">Tenue</div><div class="row">${[0, 1, 2].map(v => `<span class="sw ${prof.variant === v ? 'on' : ''}" data-x="var" data-v="${v}" style="background:linear-gradient(135deg,${U.hex(k(v).suit)} 55%,${U.hex(k(v).acc)} 55% 80%,${U.hex(k(v).acc2)} 80%)"></span>`).join('')}</div>
     <div class="h4" style="margin-top:16px">Pays</div><div class="cflags">${CODES.map(c => `<button data-x="ctry" data-c="${c}" class="${prof.country === c ? 'on' : ''}">${flagHTML(c)} ${esc(teamName(c))}</button>`).join('')}</div></div>
   <div class="card"><div class="h4">Qualité graphique</div><div class="chips" id="qChips">${['auto', 'bas', 'moyen', 'haut', 'ultra'].map(q => `<button data-v="${q}" class="${C.qName === q ? 'on' : ''}">${q === 'auto' ? 'Auto' : q[0].toUpperCase() + q.slice(1)}</button>`).join('')}</div><p class="note">Auto choisit selon ton appareil. La résolution baisse toute seule si le jeu ralentit.</p>
@@ -251,12 +259,12 @@ function profileView() {
     <div class="h4" style="margin-top:16px">Sauvegarde</div><div class="row"><button class="btn g s" data-x="exp">Exporter</button><label class="btn g s" style="cursor:pointer">Importer<input type="file" id="impF" accept=".json" hidden></label><button class="btn g s" data-x="wipe">Tout effacer</button></div><p class="note" id="saveNote"></p></div></div></div>`;
 }
 APP.after_profile = () => {
-  $('#pName').addEventListener('input', e => { prof.name = e.target.value.trim().slice(0, 14) || 'Toi'; saveProf(); });
+  $('#pName') && $('#pName').addEventListener('input', e => { prof.name = e.target.value.trim().slice(0, 14) || 'Toi'; saveProf(); });
   $('#qChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; C.setQuality(b.dataset.v); $$('#qChips button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#drsChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.set('drs', b.dataset.v === '1'); $$('#drsChips button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#impF').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const n = store.load(JSON.parse(await f.text())); $('#saveNote').textContent = n + ' éléments importés. Recharge la page.'; } catch (er) { $('#saveNote').textContent = 'Fichier invalide.'; } });
 };
-APP.x_ctry = b => { prof.country = b.dataset.c; saveProf(); render(); };
+APP.x_ctry = b => { prof.country = b.dataset.c; saveProf(); if (ACC.logged) saveLoadout(ACC.loadout, prof.country); render(); };
 APP.x_var = b => { prof.variant = +b.dataset.v; saveProf(); render(); };
 APP.x_exp = () => { const blob = new Blob([JSON.stringify(store.dump())], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'coldshot-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 APP.x_wipe = b => { if (b.dataset.sure) { Object.keys(store.dump()).forEach(k => localStorage.removeItem(k)); location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Confirmer'; } };
@@ -273,12 +281,13 @@ function buildMenuScene() {
   C.camRig.snap(new T.Vector3(30, 14, 50), new T.Vector3(0, 4, -20));
   C.setMenuScene(dt => { t += dt; sk.forEach((a, i) => { const x = ((t * 5.2 + i * 9) % 160) - 80, z = -40 + i * 2.2; a.root.position.set(x, h(x, z), z); a.root.rotation.y = Math.PI / 2; a.ph += dt * 1.2; const p = a.ph % 1, s = Math.sin(p * 6.283); C.pose(a, C.J({ py: .9, tor: .35, sLx: -1 - s * .8, sRx: -1 + s * .8, eL: -.4, eR: -.4, tLx: -.3 + s * .35, tRx: -.3 - s * .35, kL: .35, kR: .35, poL: .3, poR: .3 }), 10, dt); }); const a = t * .03; C.camRig.follow(new T.Vector3(Math.sin(a) * 60, 16 + Math.sin(t * .1) * 3, Math.cos(a) * 60 - 10), new T.Vector3(0, 3, -30), 1, 1, dt); });
 }
-function backToHub(v) { C.stop(); buildMenuScene(); $('#hub').hidden = false; if (v) setTab(v); else render(); }
-APP.backToHub = backToHub;
+function backToHub(v) { C.stop(); if (curView === 'casier' && !v && APP.lockerReset) APP.lockerReset(); else buildMenuScene(); $('#hub').hidden = false; if (v) setTab(v); else render(); }
+APP.backToHub = backToHub; APP.buildMenuScene = buildMenuScene;
 
 // ---------------------------------------------------------------- démarrage
 async function boot() {
   try { await Promise.race([document.fonts ? document.fonts.ready : 0, C.wait(2)]); } catch (e) { }
+  initLocker(APP); APP.lockerReset = () => { APP.onTab('__'); APP.onTab('casier'); };
   buildMenuScene(); setTab('home');
   hideLoad();
   import('./net.js').then(m => m.init && m.init(C, APP)).catch(e => console.warn('net', e));

@@ -46,7 +46,7 @@ export function slopeMesh(C, S, o = {}) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), vertexColors: true, roughness: .78, metalness: 0 });
   m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/9.;\n#endif'); };
-  const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; return mesh;
+  C.glint(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; return mesh;
 }
 
 // ---------------------------------------------------------------- physique du skieur (aussi utilisée par d'autres sports)
@@ -204,7 +204,7 @@ export default {
     C.env.shadowBox(30);
     // ---- athlète du joueur
     const me = cfg.me; const A = athleteFor(C, { ...me, me: 1 }, 'alpine'); W.add(A.root);
-    const fx = spray(C, 500);
+    const fx = spray(C, 500, { trail: cfg.me && cfg.me.look && cfg.me.look.trail });
     // ---- état des manches
     const Dk = runs.map(r => DISC[r.d]);
     const field = cfg.field.slice(0, 29);

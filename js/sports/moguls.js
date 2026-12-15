@@ -21,7 +21,7 @@ export default {
     { const tp = []; for (let i = 0; i < 700; i++) { const x = (rng() < .5 ? -1 : 1) * (Wd / 2 + 10 + rng() * 90), z = -30 + rng() * (L + 120); tp.push([x, h(x, z), z, .9 + rng() * 1.2]); } W.add(C.forest(tp)); }
     C.env.shadowBox(24);
     const me = cfg.me, A = athleteFor(C, { ...me, me: 1 }, 'alpine'); W.add(A.root);
-    const fx = spray(C, 300);
+    const fx = spray(C, 300, { trail: cfg.me && cfg.me.look && cfg.me.look.trail });
     // ---- état
     const r = { z: -4, x: 0, v: 0, ph: 0, q: [], bal: 0, turnDir: 1, last: -1, air: false, y: 0, vy: 0, vz: 0, spin: 0, flip: 0, ws: 0, wf: 0, grab: 0, fell: false, out: false, jumps: [], t: 0, absorbT: -9, nextB: 8 + lam * .5 };
     let st = 'ready';
