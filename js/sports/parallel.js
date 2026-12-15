@@ -22,7 +22,7 @@ export default {
       G2.forEach(gs => gs.forEach(g => { for (const px of [g.inner, g.outer]) { const y = S.h(px, g.z); B.cyl(.025, .025, 1.6, g.c ? 0x1f55d6 : 0xE3242B, px, y + .8, g.z, 0, 0, 0, 6); const f = new T.Mesh(geo, mats[g.c]); f.position.set(px + (px === g.inner ? -1 : 1) * g.side * -.55 * -1, y + 1.2, g.z); f.rotation.y = Math.PI / 2; W.add(f); } }));
       const pm = B.mesh(); pm.castShadow = true; W.add(pm);
       // ligne de séparation au centre
-      const B2 = new C.Builder(); for (let z = 5; z < L; z += 4) B2.box(.1, .05, 2, 0x8FE3FF, 0, S.h(0, z) + .03, z, Math.atan(S.slopeAt(z))); W.add(B2.mesh()); }
+      const B2 = new C.Builder(); for (let z = 5; z < L; z += 4) B2.box(.08, .012, 2, 0x2F6FE4, 0, S.h(0, z) + .012, z, Math.atan(S.slopeAt(z))); W.add(B2.mesh()); }
     const ar = arch(C, 30, 6, 'ARRIVÉE'); ar.position.set(0, S.h(0, L), L); W.add(ar);
     for (const sd of [-1, 1]) W.add(stands(C, sd * 34, S.h(sd * 34, L + 40), L + 40, sd > 0 ? -Math.PI / 2 : Math.PI / 2, 50, 9, CROWD_COLS, { roof: 1 }));
     const scr = bigScreen(C, 9, 5); scr.g.position.set(0, S.h(0, L + 90), L + 90); scr.g.rotation.y = Math.PI; W.add(scr.g);
@@ -40,7 +40,7 @@ export default {
       side = rng() < .5 ? -1 : 1; done = [null, null]; t = 0; st = 'ready';
       P = new Skier(S, side * OFF, -1.5, 0); O = new Skier(S, -side * OFF, -1.5, 0); P.dsq = O.dsq = false; P.gi = O.gi = 0;
       A = athleteFor(C, { ...me, me: 1 }, 'board'); B = athleteFor(C, opp, 'board', { tag: 1 }); W.add(A.root, B.root);
-      C.camRig.snap(new T.Vector3(side * OFF - 2, S.h(0, -8) + 3, -9), new T.Vector3(side * OFF, S.h(0, 8), 8));
+      C.camRig.snap(new T.Vector3(side * OFF - 2, S.h(side * OFF - 2, -9) + 2.8, -9), new T.Vector3(side * OFF, S.h(0, 8), 8));
     };
     prepare();
     const gsOf = sk => sk === P ? G2[side > 0 ? 1 : 0] : G2[side > 0 ? 0 : 1];
@@ -79,7 +79,7 @@ export default {
           C.pose(m, C.J(J), 14, rdt); m.root.position.set(sk.x, sk.y, sk.z); m.root.rotation.set(-Math.atan(S.slopeAt(sk.z)) * -1, sk.psi, -sk.lean * .9); C.placeShadow(m, sk.x, S.h(sk.x, sk.z), sk.z, 1);
           if (!sk.air && sk.speed > 6 && (Math.abs(sk.lean) > .4 || sk.skid > .15)) fx.emit(sk.x, sk.y + .05, sk.z, sk.vx * .2, 1, sk.vz * .2, 2, 1); });
         const f = P; s.focus.set(f.x, f.y, f.z);
-        const cP = new T.Vector3(f.x * .4, f.y + 3.4, f.z - 8), cL = new T.Vector3(f.x * .6, f.y + .5, f.z + 7);
+        const cP = new T.Vector3(f.x * .4, f.y + 3.4, f.z - 8), cL = new T.Vector3(f.x * .6, f.y + .5, f.z + 7); cP.y = Math.max(cP.y, S.h(cP.x, cP.z) + 2.8);
         if (st === 'end') { cP.set(-20, S.h(0, L + 20) + 6, L + 20); cL.set(0, S.h(0, L), L); }
         C.camRig.follow(cP, cL, 5, 8, rdt); C.camRig.fov = 60 + Math.min(14, f.speed * .5);
         s._snd || (s._snd = { g: C.audio.loop('glide'), c: C.audio.loop('crowd') }); s._snd.g.set(Math.min(1, f.speed / 18) * (.3 + f.skid), .9); s._snd.c.set(.3, 1);

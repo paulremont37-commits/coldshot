@@ -130,7 +130,7 @@ export default {
           else if (sled === 'luge') { J = { py: .25, tor: -1.35, hx: .55, tLx: -1.45, tRx: -1.45, kL: .05, kR: .05, sLx: .3, sRx: .3, sLz: .25, sRz: .25, eL: 0, eR: 0, by: .05 }; if (S.s < 12 && !cfg.auto) { J.tor = -.6; J.sLx = -1; J.sRx = -1; } }
           else { J = { py: .95, tor: 0, hx: -1.05, tLx: 0, tRx: 0, kL: .05, kR: .05, sLx: .12, sRx: .12, sLz: .07, sRz: .07, eL: -.05, eR: -.05, free: 1 }; }
           C.pose(a, C.J(J), 10, rdt);
-          if (sled === 'luge' && S.loaded) a.body.rotation.x = 0; if (sled === 'skeleton' && S.loaded) { a.body.rotation.x = Math.PI / 2; a.body.position.y = .22; a.body.position.z = -.92; } else if (sled === 'skeleton') { a.body.rotation.x = 0; a.body.position.y = 0; a.body.position.z = 0; }
+          if (sled === 'luge' && S.loaded) a.body.rotation.x = 0; if (sled === 'skeleton' && S.loaded) { a.body.rotation.x = Math.PI / 2; a.body.position.y = .22; a.body.position.z = -.92; } else if (sled === 'skeleton') { a.body.rotation.x = 0; a.body.position.y = 0; a.body.position.z = -1.05; }
           if (sled === 'luge') { a.body.rotation.x = 0; }
         });
         if (sled === 'luge') crewA.forEach(a => { a.rig.rotation.x = 0; a.pel.position.y = .3; });

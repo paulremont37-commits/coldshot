@@ -87,7 +87,7 @@ export class Skier {
     const cs = Math.cos(rot), sn = Math.sin(rot); const nvx = this.vx * cs + this.vz * sn, nvz = -this.vx * sn + this.vz * cs; this.vx = nvx; this.vz = nvz;
     d = C_wrap(this.psi - (v > .05 ? Math.atan2(this.vx, this.vz) : this.psi)); this.skid = Math.abs(d);
     if (this.skid > 1.25 && v > 11) this.crash('Faute de carre');
-    this.edgeLoad = Math.abs(rot / dt) * v / G; this.lean = U2clamp(Math.atan(Math.abs(rot / dt) * v / G) * Math.sign(rot), -1.15, 1.15);
+    this.edgeLoad = Math.abs(rot / dt) * v / G; const tl = U2clamp(Math.atan(Math.abs(rot / dt) * v / G) * Math.sign(rot), -1.15, 1.15) * Math.min(1, v / 9); this.lean += (tl - this.lean) * Math.min(1, dt * 14);
     // frottements
     const mu = P.mu + (off ? P.deep || .22 : 0), cosT = 1 / Math.sqrt(1 + s2);
     let dec = mu * G * cosT + k * v * v + G * .95 * Math.sin(Math.min(this.skid, 1.3)) * (v > 2 ? 1 : .3) + (I.brake ? 5.5 : 0);

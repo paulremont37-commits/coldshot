@@ -19,7 +19,10 @@ export default {
     const nets = [-1, 1].map(sd => { const g = new T.Group(); const B = new C.Builder(); B.cyl(.03, .03, 1.22, 0xE3242B, 0, .61, GW, 0, 0, 0, 8); B.cyl(.03, .03, 1.22, 0xE3242B, 0, .61, -GW, 0, 0, 0, 8); B.cyl(.03, .03, 1.83, 0xE3242B, 0, 1.22, 0, Math.PI / 2, 0, 0, 8); g.add(B.mesh(C.vcMat({ roughness: .4 }))); const net = new T.Mesh(new T.BoxGeometry(1, 1.2, 1.83), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .35, wireframe: true })); net.position.set(sd * .5, .6, 0); g.add(net); g.position.x = sd * GX; W.add(g); return g; });
     C.env.shadowBox(22);
     // équipes
-    const kA = { suit: me.suit, acc: me.acc, acc2: me.acc2 }; const kk = (COUNTRIES[oppC] || COUNTRIES.SWE).k; const kB = { suit: kk[0] === me.suit ? kk[1] : kk[0], acc: kk[1] === me.suit ? kk[0] : kk[1], acc2: kk[2] };
+    const kA = { suit: me.suit, acc: me.acc, acc2: me.acc2 }; const kk = (COUNTRIES[oppC] || COUNTRIES.SWE).k; const cdist = (a, b) => Math.hypot(((a >> 16) & 255) - ((b >> 16) & 255), ((a >> 8) & 255) - ((b >> 8) & 255), (a & 255) - (b & 255));
+    const pick = (list, avoid) => list.find(c => avoid.every(v => cdist(c, v) > 140)) ?? list[list.length - 1];
+    const bS = pick([kk[0], kk[1], kk[2], 0xF3F6F8, 0x161b22], [me.suit, me.acc]), bA = pick([kk[1], kk[0], kk[2], 0x161b22, 0xF3F6F8].filter(c => c !== bS), [bS]);
+    const kB = { suit: bS, acc: bA, acc2: kk[2] === bS ? kk[0] : kk[2] };
     const mk = (team, i, goalie) => { const a = C.athlete({ kit: 'hockey', ...(team ? kB : kA), num: goalie ? 1 : 10 + i * 7 + team }); if (goalie) a.root.scale.setScalar(1.08); W.add(a.root); return { team, goalie, a, x: 0, z: 0, vx: 0, vz: 0, h: 0, sk: team ? oSk : .85, stun: 0, cd: 0 }; };
     const P = []; for (const t of [0, 1]) { for (let i = 0; i < 3; i++) P.push(mk(t, i, false)); P.push(mk(t, 3, true)); }
     const puck = { x: 0, z: 0, vx: 0, vz: 0, y: 0, vy: 0, owner: null, last: null, mesh: new T.Mesh(new T.CylinderGeometry(.038, .038, .025, 16), C.mat(0x0a0a0a, { roughness: .4 })) }; puck.mesh.castShadow = true; W.add(puck.mesh);

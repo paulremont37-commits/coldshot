@@ -10,7 +10,7 @@ export function spray(C, n = 400, o = {}) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('alpha', new T.BufferAttribute(al, 1)); g.setAttribute('rnd', new T.BufferAttribute(rnd, 1));
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: { value: (o.size || .22) * C.R.domElement.height }, uC: { value: new T.Color(c1) }, uC2: { value: new T.Color(c2) }, uRb: { value: tr && tr.rb ? 1 : 0 } },
     vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute float alpha;attribute float rnd;varying float vA;varying float vR;uniform float uS;void main(){vA=alpha;vR=rnd;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=uS*(.4+.6*alpha)/-mv.z;gl_Position=projectionMatrix*mv;\n#include <logdepthbuf_vertex>\n}',
-    fragmentShader: '#include <logdepthbuf_pars_fragment>\nvarying float vA;varying float vR;uniform vec3 uC;uniform vec3 uC2;uniform float uRb;void main(){\n#include <logdepthbuf_fragment>\nvec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;vec3 c=uRb>.5?clamp(abs(fract(vR+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.)*.8+.2:mix(uC,uC2,vR);gl_FragColor=vec4(c,vA*(1.-r*4.)*.8);}' });
+    fragmentShader: '#include <logdepthbuf_pars_fragment>\nvarying float vA;varying float vR;uniform vec3 uC;uniform vec3 uC2;uniform float uRb;void main(){\n#include <logdepthbuf_fragment>\nvec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;vec3 c=uRb>.5?clamp(abs(fract(vR+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.)*.8+.2:mix(uC,uC2,vR);gl_FragColor=vec4(c*1.6,vA*(1.-r*4.)*.8);}' });
   const pts = new T.Points(g, m); pts.frustumCulled = false; C.world.add(pts);
   let k = 0;
   return {

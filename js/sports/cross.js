@@ -50,7 +50,8 @@ export default {
     CR.at(CR.L - 8, ft); W.add(stands(C, ft.x + 20, ft.y, ft.z, -Math.PI / 2, 50, 10, CROWD_COLS, { roof: 1 })); W.add(stands(C, ft.x - 20, ft.y, ft.z, Math.PI / 2, 50, 10, CROWD_COLS, { roof: 1 }));
     const scr = bigScreen(C, 9, 5); scr.g.position.set(ft.x, ft.y, ft.z + 30); scr.g.rotation.y = Math.PI; W.add(scr.g);
     // portillon de départ
-    { const B = new C.Builder(), y = CR.yAt(0); B.box(CR.W + 1, .3, 6, 0x56616c, 0, y + .1, -3); B.box(CR.W + 1, 3.5, .3, 0x1b2129, 0, y + 1.8, -6); B.box(CR.W + 1.4, .3, 6.4, 0x0a0e12, 0, y + 3.6, -3); for (let i = 0; i < 4; i++) B.box(1.6, .7, .06, 0xFF3D2E, -3 + i * 2, y + .5, .2); const m = B.mesh(); m.castShadow = true; W.add(m); }
+    // départ : portillons au sol, sans obstacle sur la trajectoire
+    { const B = new C.Builder(), t0 = {}; CR.at(0, t0); const nx = Math.cos(t0.psi), nz = -Math.sin(t0.psi); for (const sd of [-1, 1]) { const d = sd * (CR.W / 2 + .6); B.box(.15, 1.4, .15, 0x1b2129, t0.x + nx * d, t0.y + .7, t0.z + nz * d); } B.box(CR.W + 1.4, .4, .15, 0xFF3D2E, t0.x, t0.y + 3.2, t0.z, 0, t0.psi, 0); for (const sd of [-1, 1]) { const d = sd * (CR.W / 2 + .6); B.box(.15, 3.2, .15, 0x1b2129, t0.x + nx * d, t0.y + 1.6, t0.z + nz * d); } const m = B.mesh(); m.castShadow = true; W.add(m); }
     C.env.shadowBox(28);
     // ---- manches
     const me = cfg.me, pool = cfg.field.slice(0, 15);

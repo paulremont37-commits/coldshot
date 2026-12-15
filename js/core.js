@@ -241,7 +241,7 @@ const env = (() => {
     if (snow) { scene.remove(snow); snow.geometry.dispose(); }
     const n = Q.snow, a = new Float32Array(n * 3), r = U.rng(5); for (let i = 0; i < n; i++) a.set([(r() - .5) * 80, r() * 34, (r() - .5) * 80], i * 3);
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(a, 3));
-    snow = new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: .12, transparent: true, opacity: .85, depthWrite: false, map: orbT, alphaTest: .02 }));
+    snow = new T.Points(sg, new T.PointsMaterial({ color: new T.Color(1.5, 1.5, 1.55), size: .12, transparent: true, opacity: .85, depthWrite: false, map: orbT, alphaTest: .02 }));
     snow.frustumCulled = false; scene.add(snow);
   }
   mkSnow();

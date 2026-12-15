@@ -68,13 +68,13 @@ export function buildHill(C, H, W) {
   // tour de départ
   B.box(7, .3, 5, 0x56616c, top.x - 4.2, top.y - .25, 0); B.box(4, 3, 3.5, 0x1b2129, top.x - 4.5, top.y + 1.2, 4.6); B.box(4.4, .25, 3.9, 0x0a0e12, top.x - 4.5, top.y + 2.8, 4.6); B.cyl(.03, .03, 3.4, 0xc9d3db, top.x + .35, top.y + .55, 0, Math.PI / 2, 0, 0, 8); for (const sd of [-1, 1]) B.box(.25, 18, .25, 0x56616c, top.x - 4.2, top.y - 9.3, sd * 2);
   // tour des juges
-  B.box(8, 14, 5, 0x2a3138, H.xK * .55, H.yAt(H.xK * .55) + 4, 30); B.box(8.4, 2.2, 5.4, 0x8FE3FF, H.xK * .55, H.yAt(H.xK * .55) + 9, 30);
   const sm = B.mesh(C.vcMat({ roughness: .6 })); sm.castShadow = true; sm.receiveShadow = true; g.add(sm);
   const ramp = []; for (let i = 0; i <= 80; i++) { const [x, y] = inPos(i / 80 * inLen); ramp.push([x, y]); }
   { const P = new Float32Array(ramp.length * 6), UV = new Float32Array(ramp.length * 4), idx = []; ramp.forEach(([x, y], i) => { P.set([x, y + .02, 1.6, x, y + .02, -1.6], i * 6); UV.set([0, i * .5, 1, i * .5], i * 4); if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }); const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('uv', new T.BufferAttribute(UV, 2)); geo.setIndex(idx); geo.computeVertexNormals(); g.add(new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: .35, side: T.DoubleSide }))); }
   // pente de réception + aire d'arrivée
   const xEnd = H.X[H.N - 1], Wd = 34;
   const terr = C.terrain({ w: xEnd + 900, d: 520, cx: xEnd / 2 + 380, cz: 0, segX: 260, segZ: 80, rep: 10, h: (x, z) => hG(x, z) });
+  { const TB = new C.Builder(), tx = H.xK * .55, ty = hG(tx, -58); TB.box(8, 16, 5, 0x2a3138, tx, ty + 6, -58); TB.box(8.4, 2.2, 5.4, 0x8FE3FF, tx, ty + 12, -58); const tm = TB.mesh(C.vcMat({ roughness: .6 })); tm.castShadow = true; g.add(tm); }
   function hG(x, z) { const az = Math.abs(z); let y; if (x > xEnd) y = H.yAt(xEnd) - Math.min(40, (x - xEnd) * .06); else if (x >= 0) y = H.yAt(x); else y = Math.min(-H.Y[0] * 0 - 3 + (x) * -Math.tan(H.inA) * .55, inPos(Math.max(0, inLen + x * 1.2))[1] - 6); if (x >= 0 && x <= xEnd && az < Wd / 2 + 3) y -= .6; if (az > Wd / 2 + 14) y += Math.pow(az - Wd / 2 - 14, 1.25) * .35 + Math.sin(x * .05 + z * .07) * 1.5 * Math.min(1, (az - Wd / 2 - 14) / 20); return y; }
   g.add(terr);
   { // piste de réception fine (0,5 m) avec ses marquages peints : K en rouge, HS en vert, repères bleus tous les 5 m

@@ -32,7 +32,7 @@ export default {
     // pierres
     const stoneGeo = (() => { const B = new C.Builder(); B.cyl(SR * .92, SR, .06, 0x5a5f66, 0, .03, 0, 0, 0, 0, 24); B.cyl(SR, SR * .9, .06, 0x4e535a, 0, .09, 0, 0, 0, 0, 24); B.cyl(SR * .9, SR * .7, .02, 0x6a7078, 0, .125, 0, 0, 0, 0, 24); const g = B.geo(); return g; })();
     const handle = col => { const B = new C.Builder(); B.box(.05, .05, .12, col, 0, .16, 0); B.box(.05, .03, .18, col, 0, .19, .06); return B.mesh(C.vcMat({ roughness: .4 })); };
-    const myCol = (COUNTRIES[me.country] || COUNTRIES.FRA).k[0], opCol = (COUNTRIES[oppCountry] || COUNTRIES.SWE).k[0] === myCol ? 0xFFC93C : (COUNTRIES[oppCountry] || COUNTRIES.SWE).k[0];
+    const myCol = (COUNTRIES[me.country] || COUNTRIES.FRA).k[0], opCol = (() => { const c0 = (COUNTRIES[oppCountry] || COUNTRIES.SWE).k[0], d = Math.hypot(((c0 >> 16) & 255) - ((myCol >> 16) & 255), ((c0 >> 8) & 255) - ((myCol >> 8) & 255), (c0 & 255) - (myCol & 255)); return d < 140 ? (Math.hypot(255 - ((myCol >> 16) & 255), 201 - ((myCol >> 8) & 255), 60 - (myCol & 255)) > 140 ? 0xFFC93C : 0xE3242B) : c0; })();
     const stones = []; const meshes = [];
     function newStone(team) { const m = new T.Group(); const body = new T.Mesh(stoneGeo, C.vcMat({ roughness: .35 })); body.castShadow = true; m.add(body); m.add(handle(team ? opCol : myCol)); W.add(m); meshes.push(m); const st = { x: 0, z: HOG - 7, vx: 0, vz: 0, spin: 1, team, moving: false, out: false, m }; stones.push(st); return st; }
     // joueurs : lanceur et deux balayeurs
