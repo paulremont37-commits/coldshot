@@ -75,9 +75,16 @@ export function buildHill(C, H, W) {
   // pente de réception + aire d'arrivée
   const xEnd = H.X[H.N - 1], Wd = 34;
   const terr = C.terrain({ w: xEnd + 900, d: 520, cx: xEnd / 2 + 380, cz: 0, segX: 260, segZ: 80, rep: 10, h: (x, z) => hG(x, z) });
-  function hG(x, z) { const az = Math.abs(z); let y; if (x > xEnd) y = H.yAt(xEnd) - Math.min(40, (x - xEnd) * .06); else if (x >= 0) y = H.yAt(x); else y = Math.min(-H.Y[0] * 0 - 3 + (x) * -Math.tan(H.inA) * .55, inPos(Math.max(0, inLen + x * 1.2))[1] - 6); if (az > Wd / 2 + 14) y += Math.pow(az - Wd / 2 - 14, 1.25) * .35 + Math.sin(x * .05 + z * .07) * 1.5 * Math.min(1, (az - Wd / 2 - 14) / 20); return y; }
+  function hG(x, z) { const az = Math.abs(z); let y; if (x > xEnd) y = H.yAt(xEnd) - Math.min(40, (x - xEnd) * .06); else if (x >= 0) y = H.yAt(x); else y = Math.min(-H.Y[0] * 0 - 3 + (x) * -Math.tan(H.inA) * .55, inPos(Math.max(0, inLen + x * 1.2))[1] - 6); if (x >= 0 && x <= xEnd && az < Wd / 2 + 3) y -= .6; if (az > Wd / 2 + 14) y += Math.pow(az - Wd / 2 - 14, 1.25) * .35 + Math.sin(x * .05 + z * .07) * 1.5 * Math.min(1, (az - Wd / 2 - 14) / 20); return y; }
   g.add(terr);
-  { const B2 = new C.Builder(); const line = (d, col, w) => { const x = H.xAtS(d), a = Math.atan(H.slope(x)); B2.box(w, .04, Wd, col, x, H.yAt(x) + .05, 0, 0, 0, a); }; line(H.K, 0xE3242B, .5); line(H.HS, 0x1E9E54, .5); for (let d = Math.ceil(H.K * .55 / 5) * 5; d < H.HS + 12; d += 5) if (d !== H.K && d !== H.HS) { const x = H.xAtS(d), a = Math.atan(H.slope(x)); for (const sd of [-1, 1]) B2.box(.25, .03, 3, 0x2f5fd0, x, H.yAt(x) + .04, sd * (Wd / 2 - 1.6), 0, 0, a); } const lm = B2.mesh(C.vcMat({ roughness: .9 })); lm.receiveShadow = true; g.add(lm); }
+  { // piste de réception fine (0,5 m) avec ses marquages peints : K en rouge, HS en vert, repères bleus tous les 5 m
+    const nx = Math.ceil(xEnd / .5) + 1, cols = [-Wd / 2 - 3, -Wd / 2, -Wd / 2 + 1.2, -Wd / 2 + 2.4, -4, 0, 4, Wd / 2 - 2.4, Wd / 2 - 1.2, Wd / 2, Wd / 2 + 3], nc = cols.length;
+    const P = new Float32Array(nx * nc * 3), Cc = new Float32Array(nx * nc * 3), idx = []; const c = new T.Color();
+    for (let i = 0; i < nx; i++) { const x = i * .5, y = H.yAt(x), sd = H.sAt(x); for (let j = 0; j < nc; j++) { const z = cols[j], edge = Math.abs(z) > Wd / 2 - .1; P.set([x, y + (Math.abs(z) > Wd / 2 + .1 ? .4 : 0), z], (i * nc + j) * 3); const nearL = (d, w) => Math.abs(sd - d) < w; if (nearL(H.K, .45)) c.setRGB(.95, .22, .2); else if (nearL(H.HS, .45)) c.setRGB(.2, .75, .35); else if (Math.abs(z) > Wd / 2 - 3 && !edge && sd > H.K * .5 && sd < H.HS * 1.12 && (sd % 5 < .5 || sd % 5 > 4.75)) c.setRGB(.35, .5, .95); else if (sd < H.K * .45) c.setRGB(.93, .95, .97); else c.setRGB(.98, .99, 1); Cc.set([c.r, c.g, c.b], (i * nc + j) * 3); } }
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < nc - 1; j++) { const a = i * nc + j, b = a + nc; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('color', new T.BufferAttribute(Cc, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    const mat = new T.MeshStandardMaterial({ map: C.TEX.groomed(), vertexColors: true, roughness: .8 }); mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/6.;\n#endif'); };
+    const hm = new T.Mesh(geo, mat); hm.receiveShadow = true; g.add(hm); }
   // panneaux de distance, lignes K et HS
   const lab = (txt, col) => new T.MeshBasicMaterial({ map: C.label(txt, 128, 64, 50, col, '#ffffff') }); const markG = new T.PlaneGeometry(2.2, 1.1);
   for (let d = Math.round(H.K * .6 / 5) * 5; d <= H.HS + 10; d += 5) { const x = H.xAtS(d); const lm = lab(String(d), d === H.K ? '#E3242B' : d === H.HS ? '#1E9E54' : '#14324f'); for (const sd of [-1, 1]) for (const ry of [0, Math.PI]) { const p = new T.Mesh(markG, lm); p.position.set(x, H.yAt(x) + 1, sd * (Wd / 2 + .5) + (ry ? .02 : -.02)); p.rotation.y = ry; g.add(p); } }
@@ -116,7 +123,7 @@ export class Jumper {
       // posture : l'angle du corps par rapport à la trajectoire (idéal ≈ 0,5 rad après le début du vol)
       this.tq += (rng() - .5) * 3.2 * dt + (wind.gust || 0) * .3 * dt;
       this.pv += (this.tq + (I.pitch || 0) * 2.2 - this.pv * 2.2) * dt; this.pitch += this.pv * dt; this.tq *= 1 - dt * .5;
-      this.rv += ((rng() - .5) * 2.4 + (wind.side || 0) * .5 - (I.roll || 0) * 2.6 - this.roll * 1.2 - this.rv * 2) * dt; this.roll += this.rv * dt;
+      this.rv += ((rng() - .5) * 2.4 + (wind.side || 0) * .5 + (I.roll || 0) * 2.6 - this.roll * 1.2 - this.rv * 2) * dt; this.roll += this.rv * dt;
       const opt = this.t < .45 ? .25 : .52, e = this.pitch - opt;
       this.wob += (Math.abs(e) * .6 + Math.abs(this.roll) * .9) * dt;
       // aérodynamique : portance max autour de l'angle optimal, traînée qui augmente si on se relève
@@ -184,7 +191,7 @@ export async function jumpSession(C, E, cfg, opt = {}) {
     const o = { crouch: true, jump: false, pitch: 0, roll: 0, tele: false };
     if (J.ph === 'bar') o.jump = true;
     if (J.ph === 'inrun' && J.s > hill.inLen - .9) o.jump = true;
-    if (J.ph === 'air') { const opt = J.t < .45 ? .25 : .52; o.pitch = U.clamp((opt - J.pitch) * 3 - J.pv * .9, -1, 1); o.roll = U.clamp(J.roll * 2.5 + J.rv * .8, -1, 1); if (J.y - H.yAt(J.x) < 2.2) o.tele = true; }
+    if (J.ph === 'air') { const opt = J.t < .45 ? .25 : .52; o.pitch = U.clamp((opt - J.pitch) * 3 - J.pv * .9, -1, 1); o.roll = U.clamp(-J.roll * 2.5 - J.rv * .8, -1, 1); if (J.y - H.yAt(J.x) < 2.2) o.tele = true; }
     return o;
   };
   const s = {
@@ -219,8 +226,8 @@ export async function jumpSession(C, E, cfg, opt = {}) {
       C.placeShadow(A, x, J.ph === 'air' ? H.yAt(x) : y, 0, 1.2);
       focus.set(x, y, 0);
       // caméras
-      if (J.ph === 'bar' || J.ph === 'inrun' && J.s < hill.inLen - 22) { camP.set(x - 7, y + 2.6, 1.2); camL.set(x + 6, y - 2, 0); C.camRig.follow(camP, camL, 6, 8, rdt); C.camRig.fov = 55; }
-      else if (J.ph === 'inrun' || J.ph === 'air' && camMode === 1) { camP.set(x - 9, y + 3.2, 0); camL.set(x + 10, y - 3, 0); C.camRig.follow(camP, camL, 7, 9, rdt); C.camRig.fov = 60; }
+      if (J.ph === 'bar' || J.ph === 'inrun') { const sb = J.s - 6.5, pb = hill.inPos(Math.max(0, sb)); let bx = pb[0], by = pb[1]; if (sb < 0) { bx += Math.cos(H.inA) * sb; by -= Math.sin(H.inA) * sb; } camP.set(bx, by + 2.3, .9); const pf = hill.inPos(Math.min(hill.inLen, J.s + 6)); camL.set(pf[0], pf[1] + .4, 0); C.camRig.follow(camP, camL, 8, 10, rdt); C.camRig.fov = 58; }
+      else if (J.ph === 'air' && camMode === 1) { camP.set(x - 9, y + 3.2, 0); camL.set(x + 10, y - 3, 0); C.camRig.follow(camP, camL, 7, 9, rdt); C.camRig.fov = 60; }
       else if (J.ph === 'air') { camP.set(x - 4, Math.max(y + 2.5, hill.hG(x - 4, -30) + 2), -30); camL.set(x + 2, y - .6, 0); C.camRig.follow(camP, camL, 5, 10, rdt); C.camRig.fov = 30; }
       else { camP.set(x - 16, Math.max(H.yAt(x) + 6, hill.hG(x - 16, -30) + 2), -30); camL.set(x, H.yAt(x) + 1, 0); C.camRig.follow(camP, camL, 2.5, 6, rdt); C.camRig.fov = 34; }
       hill.wind.forEach((p, i) => { p.rotation.y = windNow > 0 ? Math.PI : 0; p.rotation.z = -Math.min(1.3, Math.abs(windNow) * .5 + Math.sin(C.simT * 3 + i) * .1); });
@@ -252,7 +259,7 @@ export async function jumpSession(C, E, cfg, opt = {}) {
     // les adversaires sautent (résultats simulés) avant le joueur pour cette manche
     if (team) { if (jumpIdx === 0 && round === 0) teams.forEach(t => { if (!t.me) t.pts += t.members.reduce((a, m) => a + aiJump(m, H, rng, (rng() - .4) * 1.2, cfg.diffK).pts, 0); }); }
     else if (!s._did || s._did < round + 1) { s._did = round + 1; res.forEach(r => { const j = aiJump(r, H, rng, (rng() - .4) * 1.4, cfg.diffK); r.jumps.push(j); r.pts += j.pts; }); }
-    const p = hill.inPos(0); C.camRig.snap(new T.Vector3(p[0] - 7, p[1] + 3, 1.5), new T.Vector3(p[0] + 6, p[1] - 2, 0));
+    const p = hill.inPos(0); C.camRig.snap(new T.Vector3(p[0] - Math.cos(H.inA) * 6.5, p[1] + Math.sin(H.inA) * 6.5 + 2.3, .9), new T.Vector3(p[0] + 5, p[1] - 3, 0));
     C.ui.msg(team ? `Sauteur ${jumpIdx + 1} / 4` : `Manche ${round + 1}`, 'Espace pour partir', 2.5);
   }
   function scoreMine() {

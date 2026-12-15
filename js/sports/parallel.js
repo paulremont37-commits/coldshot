@@ -67,7 +67,7 @@ export default {
       update(dt) {
         if (st !== 'race') return; t += dt;
         C.input.stick('steer', stk);
-        if (cfg.auto) Object.assign(pI, botInput(S, P, gsOf(P), P.gi, D, .97)); else { pI.steer = stk.x; pI.tuck = C.input.down('tuck'); pI.brake = C.input.down('brake'); pI.push = C.input.down('push') && P.z < 6; }
+        if (cfg.auto) Object.assign(pI, botInput(S, P, gsOf(P), P.gi, D, .97)); else { pI.steer = -stk.x; pI.tuck = C.input.down('tuck'); pI.brake = C.input.down('brake'); pI.push = C.input.down('push') && P.z < 6; }
         stepSk(P, dt, pI);
         const sk = clamp(opp.skill + cfg.diffK, 0, 1); const oi = botInput(S, O, gsOf(O), O.gi, D, .8 + sk * .17); if (O.z < 6) oi.push = true; stepSk(O, dt, oi);
         if ((done[0] != null || P.dsq) && (done[1] != null || O.dsq)) end();

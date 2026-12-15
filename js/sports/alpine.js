@@ -247,7 +247,7 @@ export default {
       update(dt) {
         C.input.stick('steer', stk);
         if (cfg.auto && sk) Object.assign(inp, botInput(S, sk, gates, gi, Dk[ri]));
-        else { inp.steer = stk.x; inp.tuck = C.input.down('tuck'); inp.brake = C.input.down('brake'); inp.push = C.input.down('push') && sk && sk.z < startZ + 20; inp.absorb = C.input.down('push'); }
+        else { inp.steer = -stk.x; inp.tuck = C.input.down('tuck'); inp.brake = C.input.down('brake'); inp.push = C.input.down('push') && sk && sk.z < startZ + 20; inp.absorb = C.input.down('push'); }
         if (!sk) return;
         if (st === 'ready') { sk.y = S.h(sk.x, sk.z); return; }
         if (st === 'run' || st === 'out' || st === 'done') {

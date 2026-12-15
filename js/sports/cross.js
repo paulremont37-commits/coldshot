@@ -116,7 +116,7 @@ export default {
         if (st === 'ready') return;
         t += dt;
         C.input.stick('steer', stk);
-        if (cfg.auto) Object.assign(pi, aiCtl(racers[0])); else { pi.steer = stk.x; pi.absorb = C.input.down('absorb'); pi.tuck = !C.input.down('up'); pi.push = C.input.down('go') || C.input.hit('go'); }
+        if (cfg.auto) Object.assign(pi, aiCtl(racers[0])); else { pi.steer = -stk.x; pi.absorb = C.input.down('absorb'); pi.tuck = !C.input.down('up'); pi.push = C.input.down('go') || C.input.hit('go'); }
         if (st !== 'race') return;
         for (const r of racers) { stepR(r, dt, r.me ? pi : aiCtl(r)); if (r.fin == null && r.s >= CR.L - 50) { r.fin = t; finOrder.push(r); if (r.me) C.audio.sfx.cheer(.5); } }
         collide();

@@ -8,8 +8,8 @@ export function spray(C, n = 400, o = {}) {
   for (let i = 0; i < n; i++) pos[i * 3 + 1] = -9999;
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('alpha', new T.BufferAttribute(al, 1));
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uS: { value: (o.size || .22) * C.R.domElement.height }, uC: { value: new T.Color(o.color || 0xffffff) } },
-    vertexShader: 'attribute float alpha;varying float vA;uniform float uS;void main(){vA=alpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=uS*(.4+.6*alpha)/-mv.z;gl_Position=projectionMatrix*mv;}',
-    fragmentShader: 'varying float vA;uniform vec3 uC;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;gl_FragColor=vec4(uC,vA*(1.-r*4.)*.8);}' });
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute float alpha;varying float vA;uniform float uS;void main(){vA=alpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=uS*(.4+.6*alpha)/-mv.z;gl_Position=projectionMatrix*mv;\n#include <logdepthbuf_vertex>\n}',
+    fragmentShader: '#include <logdepthbuf_pars_fragment>\nvarying float vA;uniform vec3 uC;void main(){\n#include <logdepthbuf_fragment>\nvec2 d=gl_PointCoord-.5;float r=dot(d,d);if(r>.25)discard;gl_FragColor=vec4(uC,vA*(1.-r*4.)*.8);}' });
   const pts = new T.Points(g, m); pts.frustumCulled = false; C.world.add(pts);
   let k = 0;
   return {

@@ -282,6 +282,12 @@ async function boot() {
   buildMenuScene(); setTab('home');
   hideLoad();
   import('./net.js').then(m => m.init && m.init(C, APP)).catch(e => console.warn('net', e));
-  const q = new URLSearchParams(location.search); const play = q.get('play'); if (play) launch(play, { mode: q.get('mode') || 'quick', auto: q.has('auto'), diff: q.get('diff') || 'normal', wx: q.get('wx') || 'auto', seed: q.has('seed') ? +q.get('seed') : undefined, solo: q.has('solo') });
+  const q = new URLSearchParams(location.search); const play = q.get('play');
+  if (q.has('gallery')) { // planche de contrôle des athlètes et des poses (tests)
+    C.setMenuScene(null); C.stop(); C.env.set('soleil'); const W = C.world; W.add(C.terrain({ w: 80, d: 80, seg: 4, h: () => 0 }));
+    const L = [['alpine', { py: .9, tor: .45, sLx: -.6, sRx: -.6, eL: -.5, eR: -.5, poL: .7, poR: .7, kL: .25, kR: .25, tLx: -.2, tRx: -.2 }], ['alpine', { py: .56, tor: 1.25, tLx: -1.15, tRx: -1.15, kL: 1.8, kR: 1.8, sLx: -1.1, sRx: -1.1, eL: -1.7, eR: -1.7, poL: 1.25, poR: 1.25 }], ['xc', { py: .86, tor: .5, tz: .12, sLx: .2, sRx: .2, eL: -.6, eR: -.6, poL: .6, poR: .6, tLz: .05, tRz: .4, tLx: -.35, tRx: -.35, kL: .45, kR: .45, tLy: .28, tRy: .28 }], ['speed', { py: .66, tor: 1.2, hx: .45, sLx: .5, sRx: .5, sLz: .1, sRz: .1, eL: -.1, eR: -.1, tLx: -1.05, tRx: -1.05, kL: 1.55, kR: 1.55, tRz: .4 }], ['board', { py: .78, tor: .3, tLz: .2, tRz: .2, tLx: -.4, tRx: -.4, kL: .8, kR: .8, sLx: -.4, sRx: -.4, sLz: .7, sRz: .7, eL: -.5, eR: -.5 }], ['hockey', { py: .78, tor: .65, tLx: -.55, tRx: -.55, kL: .9, kR: .9, sLx: -.9, sRx: -1.1, sLz: .25, sRz: .1, eL: -.7, eR: -.5, poR: .5 }], ['skate', { py: .92, tor: 1.45, tLx: -.05, kL: .1, tRx: 1.4, kR: .05, sLz: 1.2, sRz: 1.2, hx: -.6 }], ['curling', { py: .45, tor: .9, tLx: -1.3, kL: 2, tRx: .9, kR: .3, sLx: -1.4, sRx: -.6, eL: -.2, hx: .6 }], ['jump', { py: .48, tor: 1.45, sLx: .5, sRx: .5, sLz: .15, sRz: .15, eL: -.2, eR: -.2, tLx: -1.45, tRx: -1.45, kL: 2.3, kR: 2.3, hx: .25 }], ['none', {}]];
+    L.forEach(([kit, j], i) => { const k = kitColors(CODES[i * 3 % CODES.length]); const a = C.athlete({ kit, ...k, num: i + 1 }); a.root.position.set((i - 4.5) * 1.6, 0, 0); a.root.rotation.y = .5; W.add(a.root); C.pose(a, C.J(j), 1, 1); });
+    C.camRig.snap(new T.Vector3(0, 1.6, 8.5), new T.Vector3(0, .9, 0)); C.start({ controls: [], update() { }, frame() { }, noPause: true }); $('#hud').hidden = true; hideLoad(); return;
+  } if (play) launch(play, { mode: q.get('mode') || 'quick', auto: q.has('auto'), diff: q.get('diff') || 'normal', wx: q.get('wx') || 'auto', seed: q.has('seed') ? +q.get('seed') : undefined, solo: q.has('solo') });
 }
 boot();

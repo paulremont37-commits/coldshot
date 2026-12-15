@@ -96,7 +96,7 @@ export default {
       tutorial: { title: 'Curling', steps: ['Vise avec <b>← →</b> (le balai rouge), règle le <b>poids</b> avec <b>↑ ↓</b> et l’<b>effet</b> avec <b>R</b> : la pierre « curle » du côté de sa rotation en ralentissant.', 'Appuie sur <b>Espace</b> pour lancer.', 'Garde <b>Espace</b> enfoncé pour <b>balayer</b> : la pierre va plus loin et plus droit.', 'À la fin de la manche, l’équipe la plus proche du centre marque un point par pierre mieux placée que la meilleure adverse.', `Format raccourci : ${ends} manches de ${perTeam} pierres par équipe.`], tip: 'Avec le dernier lancer (le « marteau »), tu as l’avantage : sers-t’en pour marquer plusieurs points.' },
       begin() { nextThrow(); },
       update(dt) {
-        if (phase === 'aim') { C.input.stick('aim', stk); aim = clamp(aim + stk.x * .9 * dt, -2.2, 2.2); if (C.input.down('up')) weight = clamp(weight + dt * .35, 0, 1); if (C.input.down('dn')) weight = clamp(weight - dt * .35, 0, 1); if (C.input.hit('spin')) spin = -spin; if (C.input.hit('go')) release(v0Of(weight)); }
+        if (phase === 'aim') { C.input.stick('aim', stk); aim = clamp(aim - stk.x * .9 * dt, -2.2, 2.2); if (C.input.down('up')) weight = clamp(weight + dt * .35, 0, 1); if (C.input.down('dn')) weight = clamp(weight - dt * .35, 0, 1); if (C.input.hit('spin')) spin = -spin; if (C.input.hit('go')) release(v0Of(weight)); }
         if (phase !== 'run') return;
         const ff = C.input.down('ff') || turnTeam === 1 || cfg.auto ? 4 : 1; s.timeScale = ff;
         sweepOn = turnTeam === 0 && !cfg.auto ? C.input.down('go') : (cur && cur.ai && cur.ai.sweep && cur.z > FHOG - 6 && cur.z < TEE && Math.hypot(cur.vx, cur.vz) > .15);

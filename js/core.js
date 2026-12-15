@@ -37,8 +37,9 @@ const canvas = $('#gl');
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const lowEnd = isTouch && Math.min(screen.width, screen.height) < 900;
 document.body.classList.toggle('touch', isTouch);
-const R = new T.WebGLRenderer({ canvas, antialias: !lowEnd, powerPreference: 'high-performance', stencil: false });
+const R = new T.WebGLRenderer({ canvas, antialias: !lowEnd, powerPreference: 'high-performance', stencil: false, logarithmicDepthBuffer: true });
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = true;
+const TM = new URLSearchParams(location.search).get('tm'); if (TM) { R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = +TM; }
 const scene = new T.Scene();
 const cam = new T.PerspectiveCamera(60, 1, .1, 5000);
 scene.add(cam);
@@ -46,8 +47,8 @@ scene.add(cam);
 const QUAL = {
   bas: { pr: .7, shadow: 512, crowd: .25, trees: .35, snow: 500, aniso: 2, mirror: 0, shadowsOn: false },
   moyen: { pr: 1, shadow: 1024, crowd: .55, trees: .65, snow: 1300, aniso: 4, mirror: 0, shadowsOn: true },
-  haut: { pr: 1.5, shadow: 2048, crowd: 1, trees: 1, snow: 2400, aniso: 8, mirror: 1, shadowsOn: true },
-  ultra: { pr: 2, shadow: 4096, crowd: 1.35, trees: 1.3, snow: 3600, aniso: 16, mirror: 1, shadowsOn: true },
+  haut: { pr: 1.5, shadow: 2048, crowd: 1, trees: 1, snow: 2400, aniso: 8, mirror: 0, shadowsOn: true },
+  ultra: { pr: 2, shadow: 4096, crowd: 1.35, trees: 1.3, snow: 3600, aniso: 16, mirror: 0, shadowsOn: true },
 };
 const autoQ = () => lowEnd ? 'bas' : isTouch ? 'moyen' : (navigator.hardwareConcurrency || 4) >= 8 ? 'haut' : 'moyen';
 let qName = store.get('quality', 'auto'), Q = QUAL[qName === 'auto' ? autoQ() : qName] || QUAL.moyen;
@@ -74,8 +75,8 @@ function noiseFill(c, w, h, base, amp, scale, seed) {
   c.putImageData(img, 0, 0);
 }
 const TEX = {
-  snow: () => ctex(256, 256, (c, w, h) => { noiseFill(c, w, h, [236, 242, 248], 34, 16, 3); const r = U.rng(9); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${.4 + r() * .6})`; c.fillRect(r() * w, r() * h, 1, 1); } }, 'snow', true),
-  groomed: () => ctex(256, 256, (c, w, h) => { noiseFill(c, w, h, [238, 243, 248], 22, 16, 5); for (let y = 0; y < h; y += 4) { c.fillStyle = `rgba(150,170,190,${.05 + (y % 8 ? .02 : .06)})`; c.fillRect(0, y, w, 2); } }, 'groomed', true),
+  snow: () => ctex(512, 512, (c, w, h) => { noiseFill(c, w, h, [234, 240, 247], 26, 48, 3); const r = U.rng(9); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(255,255,255,${.25 + r() * .5})`; c.fillRect(r() * w, r() * h, 1.2, 1.2); } for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(150,170,200,${.03 + r() * .05})`; c.beginPath(); c.arc(r() * w, r() * h, 3 + r() * 14, 0, 7); c.fill(); } }, 'snow', true),
+  groomed: () => ctex(512, 512, (c, w, h) => { noiseFill(c, w, h, [236, 242, 248], 18, 40, 5); for (let y = 0; y < h; y += 16) { const g = c.createLinearGradient(0, y, 0, y + 16); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(.5, 'rgba(140,160,185,.07)'); g.addColorStop(1, 'rgba(255,255,255,.08)'); c.fillStyle = g; c.fillRect(0, y, w, 16); } const r = U.rng(4); for (let i = 0; i < 500; i++) { c.fillStyle = `rgba(255,255,255,${.2 + r() * .4})`; c.fillRect(r() * w, r() * h, 1, 1); } }, 'groomed', true),
   ice: () => ctex(512, 512, (c, w, h) => { noiseFill(c, w, h, [222, 236, 244], 14, 32, 11); const r = U.rng(4); c.lineCap = 'round'; for (let i = 0; i < 520; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 6 + r() * 70; c.strokeStyle = `rgba(255,255,255,${.06 + r() * .16})`; c.lineWidth = r() < .9 ? .6 : 1.4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a + .3) * l * .5, y + Math.sin(a + .3) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } }, 'ice', true),
   rock: () => ctex(128, 128, (c, w, h) => noiseFill(c, w, h, [92, 100, 110], 70, 8, 13), 'rock', true),
   wood: () => ctex(128, 128, (c, w, h) => { noiseFill(c, w, h, [120, 84, 52], 30, 4, 21); for (let y = 0; y < h; y += 3) { c.fillStyle = 'rgba(60,36,20,.12)'; c.fillRect(0, y, w, 1); } }, 'wood', true),
@@ -133,9 +134,17 @@ const env = (() => {
   const sun = new T.DirectionalLight(0xffffff, .8);
   sun.castShadow = Q.shadowsOn; sun.shadow.mapSize.set(Q.shadow, Q.shadow);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 900 });
-  sun.shadow.bias = -.0003; sun.shadow.normalBias = .03;
+  sun.shadow.bias = -.0002; sun.shadow.normalBias = .045;
   const fill = new T.DirectionalLight(0x9fc4ff, .18);
-  const g = new T.Group(); g.add(sky, stars, orb, mtn, hemi, sun, sun.target, fill); scene.add(g);
+  const cloudT = ctex(1024, 512, (c, w, h) => { const r = U.rng(17); c.clearRect(0, 0, w, h); for (let i = 0; i < 160; i++) { const x = r() * w, y = h * .25 + r() * h * .5, rr = 30 + r() * 110; const g = c.createRadialGradient(x, y, 0, x, y, rr); const a = .05 + r() * .1; g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rr * 1.8, rr * .55, 0, 0, 7); c.fill(); } }, 'clouds');
+  cloudT.wrapS = T.RepeatWrapping;
+  const clouds = new T.Mesh(new T.SphereGeometry(2200, 32, 12, 0, Math.PI * 2, 0, Math.PI * .42), new T.MeshBasicMaterial({ map: cloudT, transparent: true, fog: false, depthWrite: false, side: T.BackSide }));
+  clouds.renderOrder = -8; clouds.frustumCulled = false;
+  // plaine lointaine sous l'horizon : plus de vide gris au bout des pistes
+  const plainM = new T.MeshStandardMaterial({ map: null, color: 0xe9eef4, roughness: 1 });
+  const plain = new T.Mesh(new T.RingGeometry(260, 2300, 48, 2), plainM); plain.rotation.x = -Math.PI / 2; plain.position.y = -70; plain.renderOrder = -4;
+  let baseY = 0;
+  const g = new T.Group(); g.add(sky, stars, orb, clouds, mtn, plain, hemi, sun, sun.target, fill); scene.add(g);
   // neige qui tombe
   let snow = null;
   function mkSnow() {
@@ -177,20 +186,23 @@ const env = (() => {
     sunDir.set(-.45, w.el, -.4).normalize();
     stars.visible = !!w.stars; orb.visible = !w.indoor && w.light !== 'nuit' && id !== 'brouillard' && id !== 'neige';
     orb.material.opacity = id === 'voile' ? .5 : 1;
-    mtn.visible = !w.indoor && w.mtn > 0; mtnM.color.setScalar(1); mtn.material.color.setScalar(.35 + .65 * w.mtn);
-    sky.visible = !w.indoor;
+    plain.visible = !w.indoor; baseY = cam.position.y - 40; mtn.visible = !w.indoor && w.mtn > 0; mtnM.color.setScalar(1); mtn.material.color.setScalar(.35 + .65 * w.mtn);
+    sky.visible = !w.indoor; clouds.visible = !w.indoor && w.light !== 'nuit'; clouds.material.opacity = id === 'voile' ? 1 : id === 'neige' || id === 'brouillard' ? .7 : id === 'soleil' ? .55 : .85; clouds.material.color.set(id === 'couchant' ? 0xffd2b0 : 0xffffff);
     snow.visible = w.snow > 0; snow.material.opacity = .25 + .65 * w.snow;
     fill.intensity = w.indoor ? .35 : .16;
     buildEnvMap(w);
   }
-  const _v = new T.Vector3();
+  const _v = new T.Vector3(), _sp = new T.Vector3(), _o0 = new T.Vector3(), _up = new T.Vector3(0, 1, 0), _lm = new T.Matrix4(), _li = new T.Matrix4();
   function update(dt, focus) {
     windT += dt; windV = cur.wind * (0.7 + .3 * Math.sin(windT * .37) + .2 * Math.sin(windT * 1.3));
     // le soleil et sa caméra d'ombre suivent l'action
-    if (focus) { sun.position.copy(focus).addScaledVector(sunDir, 300); sun.target.position.copy(focus); fill.position.copy(focus).add(_v.set(30, 40, 50)); }
-    g.position.set(cam.position.x, 0, cam.position.z); sky.position.y = 0; // ciel et montagnes centrés sur la caméra (pas de parallaxe)
+    if (focus) { // caméra d'ombre calée sur la grille de texels : pas de scintillement quand on bouge
+      _lm.lookAt(_o0, _v.copy(sunDir).negate(), _up); _li.copy(_lm).invert(); _sp.copy(focus).applyMatrix4(_li);
+      const c = sun.shadow.camera, tex = (c.right - c.left) / sun.shadow.mapSize.x; _sp.x = Math.round(_sp.x / tex) * tex; _sp.y = Math.round(_sp.y / tex) * tex; _sp.applyMatrix4(_lm);
+      sun.position.copy(_sp).addScaledVector(sunDir, 300); sun.target.position.copy(_sp); fill.position.copy(_sp).add(_v.set(30, 40, 50)); }
+    baseY += (cam.position.y - 40 - baseY) * Math.min(1, dt * 1.5); if (!isFinite(baseY)) baseY = 0; g.position.set(cam.position.x, baseY, cam.position.z); sky.position.y = 0; // ciel et montagnes centrés sur la caméra (pas de parallaxe)
     sun.position.sub(g.position); sun.target.position.sub(g.position); fill.position.sub(g.position);
-    orb.position.copy(sunDir).multiplyScalar(2100);
+    orb.position.copy(sunDir).multiplyScalar(2100); clouds.rotation.y += dt * .002;
     if (snow.visible) {
       const a = snow.geometry.attributes.position.array, n = a.length / 3, fall = 2.4 * dt, wx = windV * 3 * dt, cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
       for (let i = 0; i < n; i++) { const j = i * 3; a[j + 1] -= fall * (.7 + (i % 7) * .08); a[j] += wx + Math.sin(windT + i) * .004; if (a[j + 1] < cy - 6) a[j + 1] += 34; if (a[j + 1] > cy + 28) a[j + 1] -= 34; let dx = a[j] - cx; if (dx > 40) a[j] -= 80; else if (dx < -40) a[j] += 80; let dz = a[j + 2] - cz; if (dz > 40) a[j + 2] -= 80; else if (dz < -40) a[j + 2] += 80; }
@@ -199,7 +211,7 @@ const env = (() => {
   }
   function shadowBox(s) { const c = sun.shadow.camera; if (c.right !== s) { c.left = c.bottom = -s; c.right = c.top = s; c.updateProjectionMatrix(); } }
   function setQ() { sun.castShadow = Q.shadowsOn; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.mapSize.set(Q.shadow, Q.shadow); mkSnow(); set(curId); }
-  return { WX, set, update, shadowBox, setQ, get cur() { return cur; }, get id() { return curId; }, get wind() { return windV; }, sun, hemi, sunDir, group: g };
+  return { WX, set, update, shadowBox, setQ, setBase(y) { baseY = y; }, get cur() { return cur; }, get id() { return curId; }, get wind() { return windV; }, sun, hemi, sunDir, group: g };
 })();
 
 // ---------------------------------------------------------------- objets de décor partagés
@@ -208,8 +220,8 @@ const treeGeo = (() => { const b = new Builder(); b.cyl(.12, .16, 1.2, 0x4a3426,
 function forest(pts, o = {}) { // pts: [[x,y,z,scale]]
   const n = Math.floor(pts.length * Q.trees); if (!n) return new T.Group();
   const m = new T.InstancedMesh(treeGeo, vcMat({ roughness: .9 }), n); const M = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), p = new T.Vector3(), e = new T.Euler();
-  const step = pts.length / n; for (let i = 0; i < n; i++) { const t = pts[Math.floor(i * step)]; e.set(0, (t[0] * 13.1 + t[2] * 7.7) % 6.28, 0); q.setFromEuler(e); s.setScalar(t[3] || 1); p.set(t[0], t[1] - .2, t[2]); M.compose(p, q, s); m.setMatrixAt(i, M); }
-  m.castShadow = !!o.shadow; m.receiveShadow = false; return m;
+  const col = new T.Color(); const step = pts.length / n; for (let i = 0; i < n; i++) { const t = pts[Math.floor(i * step)]; const hsh = Math.abs(Math.sin(t[0] * 12.9898 + t[2] * 78.233) * 43758.5453) % 1; e.set(0, hsh * 6.28, 0); q.setFromEuler(e); const sc = t[3] || 1; s.set(sc * (.9 + hsh * .2), sc * (.85 + ((hsh * 7) % 1) * .35), sc * (.9 + hsh * .2)); p.set(t[0], t[1] - .2, t[2]); M.compose(p, q, s); m.setMatrixAt(i, M); col.setScalar(.82 + ((hsh * 13) % 1) * .3); m.setColorAt(i, col); }
+  if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = !!o.shadow; m.receiveShadow = false; return m;
 }
 // public instancié, qui saute quand il y a de l'ambiance
 const crowdU = { uT: { value: 0 }, uX: { value: .3 } };
@@ -240,7 +252,7 @@ function terrain(o) { // {w,d,cx,cz,seg, h:(x,z)=>y, tex, rep, color}
   const p = g.attributes.position, c = new Float32Array(p.count * 3), col = new T.Color();
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (o.cx || 0), z = p.getZ(i) + (o.cz || 0), y = o.h(x, z); p.setXYZ(i, x, y, z); if (o.color) { o.color(x, z, y, col); } else col.setRGB(1, 1, 1); c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; }
   g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals();
-  const t = (o.tex || TEX.snow)(); const m = new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: o.rough ?? .92, metalness: 0 });
+  const t = (o.tex || TEX.snow)(); const m = new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: o.rough ?? .86, metalness: 0, envMapIntensity: .45 });
   if (o.rep) { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvUv=(modelMatrix*vec4(position,1.)).xz/' + o.rep.toFixed(1) + ';\n#endif'); }; }
   const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; return mesh;
 }
@@ -258,73 +270,83 @@ function J(o) { const j = Object.assign({}, JDEF); if (o) Object.assign(j, o); r
 /**
  * kit: 'xc' | 'alpine' | 'jump' | 'board' | 'skate' | 'speed' | 'hockey' | 'curling' | 'luge' | 'skeleton' | 'skimo' | 'none'
  */
+// formes du corps : profils tournés (membres galbés, torse en V), mis en cache par taille
+const shapeCache = new Map();
+function lathe(key, prof, seg = 12) { if (shapeCache.has(key)) return shapeCache.get(key).clone(); const g = new T.LatheGeometry(prof.map(([r, y]) => new T.Vector2(Math.max(.001, r), y)), seg); shapeCache.set(key, g); return g.clone(); }
+// membre : du haut (y=0) vers le bas (y=-len), rayon r0 -> r1 avec un galbe musculaire, extrémités arrondies
+function limbGeo(r0, r1, len, bulge = 0, bpos = .35) { const pts = [], n = 12; pts.push([0, -len - r1 * .6]); for (let i = 0; i <= 3; i++) { const a = i / 3 * Math.PI / 2; pts.push([Math.sin(a) * r1, -len - Math.cos(a) * r1 * .6 + r1 * .6 * 0]); } for (let i = n; i >= 0; i--) { const t = i / n, y = -len * t; const r = r0 + (r1 - r0) * t + bulge * Math.exp(-(((t - bpos) / .28) ** 2)); pts.push([r, y]); } for (let i = 3; i >= 0; i--) { const a = i / 3 * Math.PI / 2; pts.push([Math.sin(a) * r0, Math.cos(a) * r0 * .6]); } return lathe(`l${r0}|${r1}|${len}|${bulge}|${bpos}`, pts.sort((p, q) => p[1] - q[1]).filter((p, i, A) => i === 0 || Math.abs(p[1] - A[i - 1][1]) > 1e-4)); }
+function torsoGeo(k = 1) { const P = [[.0, -.02], [.135 * k, 0], [.142 * k, .06], [.128 * k, .17], [.15 * k, .3], [.18 * k, .4], [.19 * k, .47], [.175 * k, .54], [.12 * k, .6], [.055, .64], [.05, .7]]; return lathe('torso' + k, P, 16); }
 function athlete(o = {}) {
   const ghost = !!o.ghost, kit = o.kit || 'alpine';
   const suit = o.suit ?? 0x2F6FE4, acc = o.acc ?? 0xF3F6F8, acc2 = o.acc2 ?? 0xFF3D2E, skin = o.skin ?? SKIN[(o.num || 0) % SKIN.length];
-  const dark = 0x15191d, black = 0x0a0e12;
-  const M = ghost ? new T.MeshBasicMaterial({ color: o.ghostCol || 0xbfefff, transparent: true, opacity: .3, depthWrite: false }) : vcMat({ roughness: kit === 'speed' || kit === 'luge' || kit === 'skeleton' || kit === 'alpine' ? .38 : .7 });
+  const dark = 0x15191d, black = 0x0a0e12, grey = 0x9aa9b4, hair = [0x2b1d14, 0x4a3020, 0x8a6a3a, 0x1a1a1a, 0x6b4a2a][(o.num || 0) % 5];
+  const glossy = kit === 'speed' || kit === 'luge' || kit === 'skeleton' || kit === 'alpine' || kit === 'jump';
+  const M = ghost ? new T.MeshBasicMaterial({ color: o.ghostCol || 0xbfefff, transparent: true, opacity: .3, depthWrite: false }) : vcMat({ roughness: glossy ? .42 : .72, envMapIntensity: glossy ? .9 : .5 });
   const root = new T.Group(); root.rotation.order = 'YXZ';
   const body = new T.Group(); body.rotation.order = 'YXZ'; root.add(body);
   const rig = new T.Group(); body.add(rig);
   const G = () => new T.Group();
   const meshes = [];
   const put = (parent, b, x = 0, y = 0, z = 0) => { const m = b.mesh(M); m.position.set(x, y, z); parent.add(m); meshes.push(m); return m; };
-  const bulky = kit === 'hockey' ? 1.35 : kit === 'curling' || kit === 'skimo' ? 1.08 : 1;
+  const bulky = kit === 'hockey' ? 1.28 : kit === 'curling' || kit === 'skimo' ? 1.06 : 1;
+  const legC = kit === 'hockey' ? acc : suit, sockC = kit === 'hockey' ? suit : kit === 'curling' ? 0x1b2129 : suit;
   const pel = G(); pel.position.y = .95; rig.add(pel);
-  { const b = new Builder(); b.box(.3 * bulky, .18, .21 * bulky, kit === 'hockey' ? acc : suit); if (kit === 'hockey') b.box(.36, .24, .26, suit, 0, -.08, 0); put(pel, b); }
+  { const b = new Builder(); b.add(lathe('pelv' + bulky, [[0, -.12], [.13 * bulky, -.1], [.165 * bulky, -.02], [.16 * bulky, .06], [.14 * bulky, .1], [0, .11]], 16), kit === 'hockey' ? acc : suit, 0, 0, 0, 0, 0, 0, 1, 1, .78); if (kit === 'hockey') b.add(lathe('hpants', [[0, -.2], [.2, -.18], [.21, .02], [.19, .1], [0, .11]], 16), suit, 0, -.02, 0, 0, 0, 0, 1, 1, .85); put(pel, b); }
   const legs = [1, -1].map(sd => {
-    const th = G(); th.position.set(sd * .1, -.04, 0); th.rotation.order = 'YXZ'; pel.add(th);
-    { const b = new Builder(); b.cyl(.088 * bulky, .07 * bulky, .44, kit === 'hockey' ? acc : suit, 0, -.22, 0); b.box(.025, .38, .14, acc, sd * .08 * bulky, -.22, 0); put(th, b); }
+    const th = G(); th.position.set(sd * .095, -.05, 0); th.rotation.order = 'YXZ'; pel.add(th);
+    { const b = new Builder(); b.add(limbGeo(.088 * bulky, .062 * bulky, .43, .014, .3), legC, 0, 0, 0); b.add(new T.BoxGeometry(.022, .36, .1), acc, sd * .072 * bulky, -.2, 0); if (kit === 'hockey') b.add(limbGeo(.12, .1, .3, 0), suit, 0, -.02, 0); put(th, b); }
     const kn = G(); kn.position.y = -.44; th.add(kn);
-    { const b = new Builder(); const sc = kit === 'hockey' ? suit : kit === 'curling' ? 0x1b2129 : suit; b.cyl(.067 * bulky, .05 * bulky, .42, sc, 0, -.21, 0); if (kit === 'hockey') { b.cyl(.085, .075, .4, acc, 0, -.2, .02); } b.sph(.06 * bulky, sc, 0, 0, 0, 1, 1, 1, 8); put(kn, b); }
+    { const b = new Builder(); b.add(limbGeo(.064 * bulky, .042 * bulky, .41, .02, .25), sockC, 0, 0, 0); if (kit === 'hockey') b.add(limbGeo(.085, .07, .36, 0), acc, 0, -.02, .015); put(kn, b); }
     const an = G(); an.position.y = -.43; kn.add(an);
-    { const b = new Builder();
-      if (kit === 'xc' || kit === 'skimo') { b.box(.1, .12, .27, kit === 'skimo' ? 0xFF3D2E : black, 0, -.05, .05); b.box(.06, .025, kit === 'skimo' ? 1.6 : 1.95, kit === 'skimo' ? 0x2a3138 : dark, 0, -.115, .12); b.box(.06, .02, .18, acc2, 0, -.09, 1.15, -.42); if (kit === 'skimo') b.box(.05, .006, 1.3, 0xc8442c, 0, -.13, .1); }
-      else if (kit === 'alpine') { b.box(.13, .2, .3, acc, 0, -.02, .04); b.box(.075, .035, 1.85, dark, 0, -.13, .12); b.box(.075, .025, .2, acc2, 0, -.105, 1.1, -.35); b.box(.08, .05, .26, 0x9aa9b4, 0, -.1, .03); }
-      else if (kit === 'jump') { b.box(.11, .14, .29, black, 0, -.04, .04); b.box(.11, .03, 2.45, acc2, 0, -.12, .32); b.box(.11, .025, .25, dark, 0, -.09, 1.6, -.35); }
-      else if (kit === 'skate' || kit === 'speed' || kit === 'hockey') { b.box(.1, .14, .28, kit === 'speed' ? suit : black, 0, -.03, .05); b.box(.012, .07, kit === 'speed' ? .44 : .3, 0xc9d3db, 0, -.13, kit === 'speed' ? .09 : .05); }
-      else if (kit === 'board') { b.box(.12, .15, .3, black, 0, -.03, .05); }
-      else if (kit === 'curling') { b.box(.11, .1, .28, black, 0, -.05, .05); }
-      else b.box(.1, .1, .26, black, 0, -.05, .05);
+    { const b = new Builder(); const boot = (w, h, l, c, y = -.04, z = .045) => { b.add(new T.BoxGeometry(w, h, l), c, 0, y, z); b.sph(w * .5, c, 0, y + h * .1, z + l * .42, 1, .9, 1, 10); };
+      if (kit === 'xc' || kit === 'skimo') { boot(.095, .11, .26, kit === 'skimo' ? 0xFF3D2E : black); b.box(.055, .022, kit === 'skimo' ? 1.6 : 1.95, kit === 'skimo' ? 0x2a3138 : dark, 0, -.115, .12); b.add(new T.BoxGeometry(.055, .02, .2), acc2, 0, -.088, 1.16, -.42); if (kit === 'skimo') b.box(.045, .006, 1.3, 0xc8442c, 0, -.128, .1); }
+      else if (kit === 'alpine') { boot(.12, .2, .3, acc, -.02, .04); b.box(.07, .035, 1.85, dark, 0, -.13, .12); b.add(new T.BoxGeometry(.07, .025, .2), acc2, 0, -.1, 1.12, -.38); b.box(.075, .05, .24, grey, 0, -.1, .03); b.box(.072, .006, 1.7, acc2, 0, -.11, .12); }
+      else if (kit === 'jump') { boot(.1, .14, .28, black, -.03, .04); b.box(.11, .03, 2.45, acc2, 0, -.12, .32); b.add(new T.BoxGeometry(.11, .025, .25), dark, 0, -.09, 1.6, -.35); }
+      else if (kit === 'skate' || kit === 'speed' || kit === 'hockey') { boot(.09, .13, .27, kit === 'speed' ? suit : kit === 'skate' ? 0xf3f6f8 : black, -.03, .05); b.box(.01, .06, kit === 'speed' ? .44 : .3, 0xd5dde4, 0, -.13, kit === 'speed' ? .09 : .05); b.box(.03, .03, kit === 'speed' ? .3 : .22, grey, 0, -.105, .06); }
+      else if (kit === 'board') { boot(.11, .14, .3, black, -.03, .05); }
+      else boot(.09, .09, .26, black, -.05, .05);
       put(an, b); }
     return { th, kn, an };
   });
-  const tor = G(); tor.position.y = .05; tor.rotation.order = 'YXZ'; pel.add(tor);
-  { const b = new Builder(); b.cyl(.15 * bulky, .14 * bulky, .3, suit, 0, .15, 0); b.add(new T.CylinderGeometry(.19 * bulky, .155 * bulky, .34, 12), suit, 0, .44, 0, 0, 0, 0, 1, 1, .72); for (const sd of [1, -1]) b.box(.03, .48, .2, acc, sd * .17 * bulky, .34, 0); b.cyl(.05, .056, .1, skin, 0, .65, 0, 0, 0, 0, 8); if (kit === 'skimo') { b.box(.3, .4, .14, 0x2a3138, 0, .42, -.2); b.box(.26, .1, .12, acc2, 0, .6, -.2); } if (kit === 'hockey') { b.box(.52, .14, .34, suit, 0, .58, 0); } put(tor, b); }
-  if (!ghost && kit !== 'hockey') { const bt = bibTex(o.num, U.hex(acc2)), bm = new T.MeshStandardMaterial({ map: bt, roughness: .8 }); const bg = new T.PlaneGeometry(.25, .28); const f = new T.Mesh(bg, bm); f.position.set(0, .4, .143); tor.add(f); const bk = new T.Mesh(bg, bm); bk.position.set(0, .4, -.143); bk.rotation.y = Math.PI; tor.add(bk); }
-  if (!ghost && kit === 'hockey') { const bt = bibTex(o.num, U.hex(acc2)), bm = new T.MeshStandardMaterial({ map: bt, roughness: .8 }); const bk = new T.Mesh(new T.PlaneGeometry(.3, .3), bm); bk.position.set(0, .42, -.2); bk.rotation.y = Math.PI; tor.add(bk); }
-  const hd = G(); hd.position.y = .78; hd.rotation.order = 'YXZ'; tor.add(hd);
-  { const b = new Builder(); b.sph(.112, skin, 0, 0, 0, 1, 1, 1, 14);
-    const helmet = kit === 'alpine' || kit === 'jump' || kit === 'board' || kit === 'luge' || kit === 'skeleton' || kit === 'hockey' || kit === 'speed' || kit === 'skimo';
-    if (kit === 'speed') { b.add(new T.SphereGeometry(.122, 14, 10, 0, 6.283, 0, 1.75), suit, 0, .01, -.005); b.box(.2, .045, .05, black, 0, .005, .095); }
-    else if (helmet) { b.add(new T.SphereGeometry(.135, 14, 10, 0, 6.283, 0, 1.85), kit === 'hockey' ? suit : acc2, 0, .02, -.01); b.box(.22, .065, .06, black, 0, .01, .1); b.box(.225, .016, .062, 0x8FE3FF, 0, .025, .103); if (kit === 'hockey') { b.box(.2, .12, .02, 0x9aa9b4, 0, -.07, .13); } }
-    else if (kit === 'xc' || kit === 'curling') { b.add(new T.SphereGeometry(.12, 14, 8, 0, 6.283, 0, 1.6), kit === 'curling' ? acc2 : suit, 0, .015, 0); if (kit === 'xc') b.box(.2, .04, .05, black, 0, .01, .095); }
-    else { b.add(new T.SphereGeometry(.118, 12, 8, 0, 6.283, 0, 1.4), 0x3a2a20, 0, .02, -.01); }
+  const tor = G(); tor.position.y = .06; tor.rotation.order = 'YXZ'; pel.add(tor);
+  { const b = new Builder(); b.add(torsoGeo(bulky), suit, 0, 0, 0, 0, 0, 0, 1, 1, .72); for (const sd of [1, -1]) b.add(new T.BoxGeometry(.02, .5, .16), acc, sd * .168 * bulky, .3, 0, 0, 0, sd * .05); b.add(new T.BoxGeometry(.3 * bulky, .04, .2), acc2, 0, .5, 0, 0, 0, 0, 1, 1, .9); b.add(limbGeo(.052, .056, .1, 0), skin, 0, .7, 0);
+    if (kit === 'skimo') { b.box(.28, .38, .13, 0x2a3138, 0, .38, -.19); b.box(.24, .08, .1, acc2, 0, .58, -.19); }
+    if (kit === 'hockey') { b.add(lathe('hshoulder', [[0, -.05], [.27, -.02], [.28, .06], [.2, .14], [0, .15]], 16), suit, 0, .48, 0, 0, 0, 0, 1, 1, .7); }
+    put(tor, b); }
+  if (!ghost) { const bt = bibTex(o.num, U.hex(acc2)), bm = new T.MeshStandardMaterial({ map: bt, roughness: .8, polygonOffset: true, polygonOffsetFactor: -1 }); const bg = new T.PlaneGeometry(.22, .24); if (kit !== 'hockey') { const f = new T.Mesh(bg, bm); f.position.set(0, .37, .128); f.rotation.x = -.08; tor.add(f); } const bk = new T.Mesh(bg, bm); bk.position.set(0, .38, kit === 'hockey' ? -.2 : -.126); bk.rotation.y = Math.PI; tor.add(bk); }
+  const hd = G(); hd.position.y = .79; hd.rotation.order = 'YXZ'; tor.add(hd);
+  { const b = new Builder(); b.sph(.1, skin, 0, 0, 0, 1, 1.18, 1.08, 18); b.box(.035, .04, .04, skin, 0, -.02, .105); b.sph(.03, skin, 0, -.09, .05, 1.6, .9, 1.2, 10); for (const sd of [1, -1]) b.sph(.022, skin, sd * .1, 0, -.005, .6, 1, 1, 8);
+    const helmet = kit === 'alpine' || kit === 'jump' || kit === 'board' || kit === 'luge' || kit === 'skeleton' || kit === 'hockey' || kit === 'skimo';
+    if (kit === 'speed') { b.add(new T.SphereGeometry(.118, 18, 12, 0, 6.283, 0, 1.75), suit, 0, .015, -.005, 0, 0, 0, 1, 1.12, 1.08); b.add(new T.BoxGeometry(.19, .04, .05), black, 0, .012, .1); }
+    else if (helmet) { b.add(new T.SphereGeometry(.135, 18, 12, 0, 6.283, 0, 1.9), kit === 'hockey' ? suit : acc2, 0, .025, -.01, 0, 0, 0, 1, 1.05, 1.1); b.add(new T.SphereGeometry(.137, 18, 4, 0, 6.283, 1.55, .12), acc, 0, .025, -.01, 0, 0, 0, 1, 1.05, 1.1); if (kit !== 'hockey') { b.add(new T.BoxGeometry(.2, .065, .07), black, 0, .015, .1); b.add(new T.BoxGeometry(.19, .045, .02), 0x7fd3f0, 0, .015, .135); } else { b.add(new T.BoxGeometry(.19, .13, .015), grey, 0, -.06, .13); } }
+    else if (kit === 'xc' || kit === 'curling') { b.add(new T.SphereGeometry(.112, 18, 10, 0, 6.283, 0, 1.55), kit === 'curling' ? acc2 : suit, 0, .02, 0, 0, 0, 0, 1, 1.1, 1.08); if (kit === 'xc') { b.add(new T.BoxGeometry(.19, .04, .05), black, 0, .015, .1); b.add(new T.BoxGeometry(.18, .03, .02), 0xd08a30, 0, .015, .125); } }
+    else { b.add(new T.SphereGeometry(.106, 16, 10, 0, 6.283, 0, 1.45), hair, 0, .022, -.01, 0, 0, 0, 1, 1.12, 1.1); }
     put(hd, b); }
   const arms = [1, -1].map(sd => {
-    const sh = G(); sh.position.set(sd * .215 * bulky, .57, 0); sh.rotation.order = 'ZXY'; tor.add(sh);
-    { const b = new Builder(); b.cyl(.057 * bulky, .048 * bulky, .3, suit, 0, -.15, 0); b.sph(.065 * bulky, kit === 'hockey' ? suit : suit, 0, 0, 0, 1, 1, 1, 8); put(sh, b); }
-    const el = G(); el.position.y = -.3; sh.add(el);
-    { const b = new Builder(); b.cyl(.047 * bulky, .04 * bulky, .27, suit, 0, -.135, 0); b.sph(kit === 'hockey' ? .07 : .05, kit === 'hockey' ? acc2 : black, 0, -.29, 0, 1, 1, 1, 8); put(el, b); }
-    const hand = G(); hand.position.y = -.29; el.add(hand);
-    if (kit === 'xc' || kit === 'alpine' || kit === 'skimo') { const b = new Builder(); const L = kit === 'alpine' ? 1.12 : kit === 'skimo' ? 1.35 : 1.5; b.cyl(.009, .007, L, kit === 'alpine' ? 0x9aa9b4 : dark, 0, -L / 2 + .05, 0, 0, 0, 0, 6); b.cyl(kit === 'alpine' ? .04 : .045, kit === 'alpine' ? .04 : .045, .01, dark, 0, -L + .12, 0, 0, 0, 0, 8); b.cyl(.016, .016, .13, acc2, 0, .02, 0, 0, 0, 0, 6); put(hand, b); }
-    if (kit === 'hockey' && sd === -1) { const b = new Builder(); b.cyl(.016, .016, 1.45, 0x2a2a2a, 0, -.62, 0, 0, 0, 0, 6); b.box(.05, .08, .3, 0x111111, 0, -1.33, .12); put(hand, b); }
-    if (kit === 'curling' && sd === 1) { const b = new Builder(); b.cyl(.015, .015, 1.3, 0x2a3138, 0, -.55, 0, 0, 0, 0, 6); b.box(.12, .05, .28, 0xFF3D2E, 0, -1.22, 0); put(hand, b); }
+    const sh = G(); sh.position.set(sd * .2 * bulky, .56, 0); sh.rotation.order = 'ZXY'; tor.add(sh);
+    { const b = new Builder(); b.add(limbGeo(.058 * bulky, .044 * bulky, .29, .012, .3), suit, 0, 0, 0); b.add(new T.BoxGeometry(.02, .26, .07), acc, sd * .05 * bulky, -.14, 0); put(sh, b); }
+    const el = G(); el.position.y = -.29; sh.add(el);
+    { const b = new Builder(); const glove = kit === 'hockey' ? acc2 : kit === 'skate' || kit === 'speed' ? skin : black; b.add(limbGeo(.044 * bulky, .034 * bulky, .26, .01, .25), suit, 0, 0, 0); b.sph(kit === 'hockey' ? .065 : .042, glove, 0, -.3, .005, .85, 1.25, .62, 10); b.sph(.018, glove, sd * -.03, -.28, .02, 1, 1.6, 1, 8); put(el, b); }
+    const hand = G(); hand.position.y = -.3; el.add(hand);
+    if (kit === 'xc' || kit === 'alpine' || kit === 'skimo') { const b = new Builder(); const L = kit === 'alpine' ? 1.12 : kit === 'skimo' ? 1.35 : 1.5; b.cyl(.009, .006, L, kit === 'alpine' ? grey : dark, 0, -L / 2 + .05, 0, 0, 0, 0, 6); b.cyl(kit === 'alpine' ? .04 : .045, kit === 'alpine' ? .04 : .045, .008, dark, 0, -L + .12, 0, 0, 0, 0, 10); b.cyl(.016, .014, .13, acc2, 0, .02, 0, 0, 0, 0, 8); put(hand, b); }
+    if (kit === 'hockey' && sd === -1) { const b = new Builder(); b.cyl(.014, .014, 1.45, 0x2a2a2a, 0, -.62, 0, 0, 0, 0, 6); b.box(.05, .08, .3, 0x111111, 0, -1.33, .12); put(hand, b); }
+    if (kit === 'curling' && sd === 1) { const b = new Builder(); b.cyl(.014, .014, 1.3, 0x2a3138, 0, -.55, 0, 0, 0, 0, 6); b.box(.12, .05, .28, 0xFF3D2E, 0, -1.22, 0); put(hand, b); }
     return { sh, el, hand };
   });
-  // équipement sur le corps
   let board = null, sled = null;
-  if (kit === 'board') { board = new T.Group(); const b = new Builder(); b.box(.3, .025, 1.4, acc2, 0, 0, 0); b.cyl(.15, .15, .025, acc2, 0, 0, .7, 0, 0, 0, 16); b.cyl(.15, .15, .025, acc2, 0, 0, -.7, 0, 0, 0, 16); b.box(.31, .006, 1.42, 0x0a0e12, 0, -.015, 0); b.box(.2, .08, .16, black, 0, .05, .26); b.box(.2, .08, .16, black, 0, .05, -.26); const bm = b.mesh(M); board.add(bm); meshes.push(bm); body.add(board); rig.rotation.y = -Math.PI / 2; }
-  if (kit === 'luge' || kit === 'skeleton') { sled = new T.Group(); const b = new Builder(); if (kit === 'luge') { b.box(.44, .06, .9, acc2, 0, .17, -.1); b.box(.04, .14, 1.2, 0x9aa9b4, .19, .07, 0); b.box(.04, .14, 1.2, 0x9aa9b4, -.19, .07, 0); b.box(.03, .02, 1.3, 0xc9d3db, .19, 0, .05); b.box(.03, .02, 1.3, 0xc9d3db, -.19, 0, .05); } else { b.box(.4, .04, 1.1, 0x2a3138, 0, .09, 0); b.box(.02, .05, 1.15, 0xc9d3db, .17, .03, 0); b.box(.02, .05, 1.15, 0xc9d3db, -.17, .03, 0); b.box(.36, .03, .15, acc2, 0, .12, .5); } const sm = b.mesh(M); sled.add(sm); meshes.push(sm); root.add(sled); }
+  if (kit === 'board') { board = new T.Group(); const b = new Builder(); b.box(.29, .022, 1.32, acc2, 0, 0, 0); b.cyl(.145, .145, .022, acc2, 0, 0, .66, 0, 0, 0, 20); b.cyl(.145, .145, .022, acc2, 0, 0, -.66, 0, 0, 0, 20); b.box(.292, .005, 1.34, 0xf3f6f8, 0, .012, 0); b.box(.2, .07, .16, black, 0, .045, .26); b.box(.2, .07, .16, black, 0, .045, -.26); const bm = b.mesh(M); board.add(bm); meshes.push(bm); body.add(board); rig.rotation.y = -Math.PI / 2; }
+  if (kit === 'luge' || kit === 'skeleton') { sled = new T.Group(); const b = new Builder(); if (kit === 'luge') { b.box(.42, .05, .95, acc2, 0, .17, -.12); b.box(.04, .13, 1.15, grey, .19, .08, 0); b.box(.04, .13, 1.15, grey, -.19, .08, 0); b.box(.03, .02, 1.25, 0xd5dde4, .19, .005, .05); b.box(.03, .02, 1.25, 0xd5dde4, -.19, .005, .05); b.cyl(.02, .02, .14, black, .22, .22, .25, 0, 0, Math.PI / 2, 6); b.cyl(.02, .02, .14, black, -.22, .22, .25, 0, 0, Math.PI / 2, 6); } else { b.box(.38, .035, 1.1, 0x2a3138, 0, .08, 0); b.box(.02, .045, 1.15, 0xd5dde4, .17, .025, 0); b.box(.02, .045, 1.15, 0xd5dde4, -.17, .025, 0); b.box(.34, .03, .16, acc2, 0, .11, .48); } const sm = b.mesh(M); sled.add(sm); meshes.push(sm); root.add(sled); }
   let shadowBlob = null;
   if (!ghost) { meshes.forEach(m => { m.castShadow = true; }); shadowBlob = new T.Mesh(blobGeo, blobMat); shadowBlob.renderOrder = 1; }
   let tag = null; if (o.tag) { tag = nameTag(o.tag, U.hex(suit), o.flag); root.add(tag); }
-  const A = { root, body, rig, pel, tor, hd, lL: legs[0], lR: legs[1], aL: arms[0], aR: arms[1], board, sled, tag, shadowBlob, kit, j: J(), ph: Math.random() * 2, meshes };
+  const SOLE = { alpine: .148, xc: .128, skimo: .135, jump: .135, skate: .165, speed: .165, hockey: .165, board: .118, curling: .1, none: .095 };
+  const A = { root, body, rig, pel, tor, hd, lL: legs[0], lR: legs[1], aL: arms[0], aR: arms[1], board, sled, tag, shadowBlob, kit, j: J(), ph: Math.random() * 2, meshes, sole: SOLE[kit] ?? null };
   return A;
 }
 const blobGeo = new T.CircleGeometry(.55, 16); blobGeo.rotateX(-Math.PI / 2); blobGeo.userData.keep = true;
 const blobMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .16, depthWrite: false }); blobMat.userData.keep = true;
 // application d'une pose (lissée)
+const _gi = new T.Matrix4(), _gv = new T.Vector3();
 function pose(A, tgt, k, dt) {
   const f = k >= 1 ? 1 : 1 - Math.exp(-dt * (k || 12)), j = A.j;
   for (let i = 0; i < JKEYS.length; i++) { const key = JKEYS[i], v = tgt[key] ?? JDEF[key]; j[key] += (v - j[key]) * f; }
@@ -338,6 +360,12 @@ function pose(A, tgt, k, dt) {
   A.lL.an.rotation.x = -(j.tLx + j.kL) + j.aLx; A.lR.an.rotation.x = -(j.tRx + j.kR) + j.aRx;
   A.lL.an.rotation.z = -j.tLz + j.aLz; A.lR.an.rotation.z = j.tRz - j.aRz;
   A.body.rotation.x = j.bx; A.body.rotation.z = j.bz; A.body.position.y = j.by; A.body.rotation.y = j.byaw;
+  // pieds posés au sol : on décale le bassin pour que le pied le plus bas touche la neige ou la glace
+  if (A.sole != null && !tgt.free && Math.abs(j.bz) < .4 && Math.abs(j.bx) < .5) {
+    A.rig.position.y = 0; A.root.updateMatrixWorld(true); _gi.copy(A.root.matrixWorld).invert();
+    const yl = _gv.setFromMatrixPosition(A.lL.an.matrixWorld).applyMatrix4(_gi).y, yr = _gv.setFromMatrixPosition(A.lR.an.matrixWorld).applyMatrix4(_gi).y;
+    const off = A.sole - Math.min(yl, yr); A.gOff = A.gOff == null ? off : A.gOff + (off - A.gOff) * Math.min(1, (k >= 1 ? 1 : dt * 20)); A.rig.position.y = A.gOff;
+  } else { A.gOff = null; A.rig.position.y = 0; }
 }
 function placeShadow(A, x, y, z, s = 1) { if (!A.shadowBlob) return; if (!A.shadowBlob.parent) world.add(A.shadowBlob); A.shadowBlob.position.set(x, y + .03, z); A.shadowBlob.scale.setScalar(s); }
 

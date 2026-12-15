@@ -78,7 +78,7 @@ export default {
             for (const b of el.beats) { if (b.hit != null) continue; const d = now - b.t; if (d > .3) { b.hit = 0; continue; } if (Math.abs(d) < .3) { const k = b.k; if (auto ? Math.abs(d) < .03 : C.input.hit(k)) { b.hit = grade(d, .2); C.audio.sfx.click(); } else if (!auto && ['L', 'R', 'U', 'D'].some(q => q !== k && C.input.hit(q))) b.hit = 0; } }
             if (now >= el.t0 + el.dur) { el.scored = true; score(el); }
           } else if (el.type === 'choreo') {
-            if (now >= el.t0) { const steer = auto ? clamp(-chorBal * 2 - chorV, -1, 1) : (C.input.down('L') ? -1 : 0) + (C.input.down('R') ? 1 : 0); chorV += ((rng() - .5) * 3 - steer * 3 - chorBal * .8 - chorV * 1.5) * dt; chorBal += chorV * dt; chorAcc += clamp(1 - Math.abs(chorBal) * 1.5, 0, 1); chorN++; }
+            if (now >= el.t0) { const steer = auto ? clamp(-chorBal * 2 - chorV, -1, 1) : (C.input.down('L') ? -1 : 0) + (C.input.down('R') ? 1 : 0); chorV += ((rng() - .5) * 3 + steer * 3 - chorBal * .8 - chorV * 1.5) * dt; chorBal += chorV * dt; chorAcc += clamp(1 - Math.abs(chorBal) * 1.5, 0, 1); chorN++; }
             if (now >= el.t0 + el.dur) { el.scored = true; score(el); }
           }
         }
