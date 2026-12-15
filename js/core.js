@@ -154,7 +154,7 @@ const env = (() => {
     brouillard: { name: 'Brouillard', zen: 0xa7b1ba, hor: 0xc9d0d6, fog: 0xc3cad0, fn: 12, ff: 260, hemi: [0xe4e8ec, 0x7a848c, 1], sun: [0xffffff, .22], el: .5, snow: .15, wind: .15, stars: 0, temp: -3, mtn: 0, light: 'jour' },
     nuit: { name: 'Nocturne', zen: 0x050912, hor: 0x1b2738, fog: 0x101826, fn: 80, ff: 900, hemi: [0x6f86a8, 0x1a222c, .55], sun: [0xc8dcff, .55], el: .7, snow: 0, wind: .25, stars: 1, temp: -12, mtn: .55, light: 'nuit' },
     couchant: { name: 'Fin de journée', zen: 0x29466e, hor: 0xf3b98a, fog: 0xd8b39a, fn: 240, ff: 2200, hemi: [0xffd9be, 0x5a5f6e, .85], sun: [0xffc58c, 1.05], el: .2, snow: 0, wind: .3, stars: 0, temp: -7, mtn: 1, light: 'jour' },
-    salle: { name: 'Patinoire couverte', zen: 0x0b0f14, hor: 0x1a222b, fog: 0x0e1318, fn: 120, ff: 600, hemi: [0xdfe8f2, 0x3a4652, 1.05], sun: [0xffffff, .75], el: .95, snow: 0, wind: 0, stars: 0, temp: -3, mtn: 0, light: 'salle', indoor: 1 },
+    salle: { name: 'Patinoire couverte', zen: 0x0b0f14, hor: 0x1a222b, fog: 0x0e1318, fn: 120, ff: 600, hemi: [0xdfe8f2, 0x3a4652, .78], sun: [0xffffff, .5], el: .95, snow: 0, wind: 0, stars: 0, temp: -3, mtn: 0, light: 'salle', indoor: 1 },
   };
   let cur = WX.soleil, curId = 'soleil', windV = 0, windT = 0, envTex = null;
   const pm = new T.PMREMGenerator(R);

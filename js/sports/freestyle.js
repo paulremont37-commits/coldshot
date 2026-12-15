@@ -137,7 +137,7 @@ export default {
           A.root.rotation.y = r.inAir ? (r.side > 0 ? Math.PI / 2 : -Math.PI / 2) : dir; A.root.rotation.z = r.inAir ? 0 : -th * .95 * Math.cos(dir) ; A.root.rotation.x = r.inAir ? 0 : th * Math.sin(dir) * .9;
           return p;
         },
-        cam(dt, p) { camP.set(p.x * .35, yOf(r.z - 12) + 7.5, r.z - 12); camL.set(p.x * .6, p.y + .5, r.z + 3); C.camRig.follow(camP, camL, 4, 7, dt); C.camRig.fov = 62; },
+        cam(dt, p) { camP.set(p.x * .45, Math.max(yOf(r.z - 8) + 5, p.y + 2.5), r.z - 8); camL.set(p.x * .7, p.y + .5, r.z + 2); C.camRig.follow(camP, camL, 4, 7, dt); C.camRig.fov = 62; },
         get done() { return r.z > Lp - 6; },
         hint: () => r.inAir ? [['←+→', 'rotation'], ['↑+↓', 'flip'], ['Maj', 'grab']] : [['↓', 'pomper dans la courbe']],
         get air() { return r.inAir; }, get fell() { return r.fell; },

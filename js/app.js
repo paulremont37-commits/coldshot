@@ -126,7 +126,9 @@ C.onPause = p => {
     ${ctl.length ? `<dl class="kv">${ctl.map(c => `<dt>${esc(c.label)}</dt><dd>${esc(c.help || keyNames(c.keys))}</dd>`).join('')}</dl>` : ''}
     <div class="acts"><button class="btn r" data-p="go">Reprendre</button>${cur.cfg.mode === 'online' ? '' : '<button class="btn g" data-p="re">Recommencer</button>'}${cur.session.tutorial ? '<button class="btn g" data-p="tu">Tutoriel</button>' : ''}<button class="btn g" data-p="q">Quitter</button></div></div>`;
 };
-const KN = { Space: 'Espace', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Maj', ShiftRight: 'Maj', ControlLeft: 'Ctrl', Enter: 'Entrée' };
+const AZ = /^fr|^be/i.test(navigator.language || '');
+const KN = { KeyA: AZ ? 'Q' : 'A', KeyW: AZ ? 'Z' : 'W', KeyQ: AZ ? 'A' : 'Q', KeyZ: AZ ? 'W' : 'Z', Space: 'Espace', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Maj', ShiftRight: 'Maj', ControlLeft: 'Ctrl', Enter: 'Entrée' };
+try { navigator.keyboard && navigator.keyboard.getLayoutMap().then(m => { for (const c of ['KeyA', 'KeyW', 'KeyQ', 'KeyZ', 'KeyS', 'KeyD', 'KeyE', 'KeyR', 'KeyF', 'KeyG', 'KeyC']) { const v = m.get(c); if (v) KN[c] = v.toUpperCase(); } }).catch(() => { }); } catch (e) { }
 function keyNames(k) { if (!k) return ''; if (Array.isArray(k)) return k.map(x => KN[x] || x.replace(/^Key|^Digit/, '')).join(' / '); return ['l', 'r', 'u', 'd'].filter(d => k[d]).map(d => (k[d] || []).map(x => KN[x] || x.replace(/^Key/, '')).join('/')).join(', '); }
 $('#pause').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const a = b.dataset.p; if (a === 'go') C.pause(false); else if (a === 're') restart(); else if (a === 'tu') { $('#pause').hidden = true; showTuto(cur.session.tutorial, () => { }); } else if (a === 'q') quit(); });
 $('#pauseBtn').addEventListener('click', () => C.pause());

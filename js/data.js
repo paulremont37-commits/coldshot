@@ -121,7 +121,7 @@ export const SPORTS = [
     { id: 'sprint', name: 'Sprint', kind: 'time', desc: '3 tours, tirs couché et debout, tours de pénalité.', bfmt: 'sprint', ref: 450 },
     { id: 'poursuite', name: 'Poursuite', kind: 'time', desc: 'Départs décalés, 4 tirs.', bfmt: 'poursuite', ref: 650 },
     { id: 'mass', name: 'Mass start', kind: 'time', desc: 'Départ groupé, 4 tirs.', bfmt: 'mass', ref: 640 },
-    { id: 'indiv', name: 'Individuel', kind: 'time', desc: '1 minute de pénalité par cible ratée.', bfmt: 'individuel', ref: 700 } ] },
+    { id: 'indiv', name: 'Individuel', kind: 'time', desc: '1 minute de pénalité par cible ratée.', bfmt: 'indiv', ref: 700 } ] },
   { id: 'saut', name: 'Saut à ski', disc: 'nordique', icon: 'saut', mod: 'jump', blurb: 'Impulsion au bon moment, style en V, vent et réception en télémark.', events: [
     { id: 'normal', name: 'Tremplin normal', kind: 'score', hs: 106, k: 98, desc: 'HS 106, deux sauts, distance + notes de style.', ref: 280 },
     { id: 'grand', name: 'Grand tremplin', kind: 'score', hs: 140, k: 125, desc: 'HS 140, deux sauts, plus de vitesse et de vol.', ref: 300 },

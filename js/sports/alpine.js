@@ -233,7 +233,7 @@ export default {
     const inp = { steer: 0, tuck: false, brake: false, absorb: false, push: false };
     // ---- commandes
     const controls = [
-      { id: 'steer', kind: 'stick', axis: 'x', keys: { l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'] }, touch: 'stick', label: 'Tourner', help: '← → ou A D' },
+      { id: 'steer', kind: 'stick', axis: 'x', keys: { l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'] }, touch: 'stick', label: 'Tourner', help: '← → (ou Q D en AZERTY)' },
       { id: 'tuck', keys: ['ArrowUp', 'KeyW'], touch: 'r1', label: 'Position', help: '↑ ou W : recherche de vitesse (moins de virage)', big: 1 },
       { id: 'brake', keys: ['ArrowDown', 'KeyS'], touch: 'r3', label: 'Déraper', help: '↓ ou S : dérapage pour freiner' },
       { id: 'push', keys: ['Space'], touch: 'r2', label: 'Pousser', help: 'Espace : pousser au départ, absorber avant une bosse' },
