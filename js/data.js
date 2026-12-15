@@ -143,14 +143,14 @@ export const SPORTS = [
     { id: 'slope', name: 'Slopestyle', kind: 'score', fs: 'slope', desc: 'Rails et kickers à skis.', ref: 88 },
     { id: 'bigair', name: 'Big air', kind: 'score', fs: 'bigair', desc: 'Le grand tremplin à skis, les deux meilleurs sauts comptent.', ref: 180 } ] },
   { id: 'bob', name: 'Bobsleigh', disc: 'piste', icon: 'bob', mod: 'sliding', blurb: 'Poussée explosive puis pilotage dans les virages relevés.', events: [
-    { id: 'bob2', name: 'Bob à deux', kind: 'time', sled: 'bob', crew: 2, runs: 4, desc: 'Quatre manches cumulées.', ref: 196 },
-    { id: 'bob4', name: 'Bob à quatre', kind: 'time', sled: 'bob', crew: 4, runs: 4, desc: 'Le plus lourd et le plus rapide.', ref: 192 },
-    { id: 'mono', name: 'Monobob', kind: 'time', sled: 'bob', crew: 1, runs: 4, desc: 'Seul à pousser et piloter.', ref: 204 } ] },
+    { id: 'bob2', name: 'Bob à deux', kind: 'time', sled: 'bob', crew: 2, runs: 4, desc: 'Quatre manches cumulées.', ref: 226 },
+    { id: 'bob4', name: 'Bob à quatre', kind: 'time', sled: 'bob', crew: 4, runs: 4, desc: 'Le plus lourd et le plus rapide.', ref: 222 },
+    { id: 'mono', name: 'Monobob', kind: 'time', sled: 'bob', crew: 1, runs: 4, desc: 'Seul à pousser et piloter.', ref: 232 } ] },
   { id: 'luge', name: 'Luge', disc: 'piste', icon: 'luge', mod: 'sliding', blurb: 'Sur le dos, les pieds devant, au millième près.', events: [
-    { id: 'simple', name: 'Luge simple', kind: 'time', sled: 'luge', runs: 4, desc: 'Départ aux poignées, pilotage aux mollets et aux épaules.', ref: 188 },
-    { id: 'double', name: 'Luge double', kind: 'time', sled: 'luge', crew: 2, runs: 2, desc: 'Deux sur la même luge, deux manches.', ref: 92 } ] },
+    { id: 'simple', name: 'Luge simple', kind: 'time', sled: 'luge', runs: 4, desc: 'Départ aux poignées, pilotage aux mollets et aux épaules.', ref: 236 },
+    { id: 'double', name: 'Luge double', kind: 'time', sled: 'luge', crew: 2, runs: 2, desc: 'Deux sur la même luge, deux manches.', ref: 117 } ] },
   { id: 'skeleton', name: 'Skeleton', disc: 'piste', icon: 'skeleton', mod: 'sliding', blurb: 'Tête la première, à plat ventre, à plus de 130 km/h.', events: [
-    { id: 'indiv', name: 'Skeleton', kind: 'time', sled: 'skeleton', runs: 4, desc: 'Sprint de départ puis pilotage avec les épaules.', ref: 200 } ] },
+    { id: 'indiv', name: 'Skeleton', kind: 'time', sled: 'skeleton', runs: 4, desc: 'Sprint de départ puis pilotage avec les épaules.', ref: 238 } ] },
   { id: 'vitesse', name: 'Patinage de vitesse', disc: 'glace', icon: 'vitesse', mod: 'speed', blurb: 'L’anneau de 400 m, poussées longues et virages croisés.', events: [
     { id: '500', name: '500 m', kind: 'time', dist: 500, desc: 'Un sprint d’un tour et quart, départ décisif.', ref: 34.2 },
     { id: '1000', name: '1000 m', kind: 'time', dist: 1000, desc: 'Deux tours et demi, garder la vitesse.', ref: 67.2 },
