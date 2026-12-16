@@ -6,12 +6,12 @@ const T = window.THREE;
 export function iceSurface(C, w, d, draw, o = {}) {
   const res = o.res || 1024; const tex = C.ctex(res, Math.round(res * d / w), (c, W, H) => { const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#eef6fb'); gr.addColorStop(1, '#e3eef6'); c.fillStyle = gr; c.fillRect(0, 0, W, H); const r = C.U.rng(5); for (let i = 0; i < 900; i++) { c.strokeStyle = `rgba(255,255,255,${.1 + r() * .25})`; c.lineWidth = r() < .9 ? .6 : 1.2; c.beginPath(); const x = r() * W, y = r() * H, a = r() * 6.3, l = 4 + r() * 50; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } draw(c, W, H, W / w); });
   tex.anisotropy = C.Q.aniso;
-  const m = new T.MeshStandardMaterial({ map: tex, color: 0xc4d4e0, roughness: .34, metalness: 0, envMapIntensity: .85 });
+  const m = new T.MeshStandardMaterial({ map: tex, color: 0xc4d4e0, roughness: .42, metalness: 0, envMapIntensity: .85 }); // .42 : plus de « tache de soleil » aveuglante sur la glace en salle
   const mesh = new T.Mesh(o.geo || new T.PlaneGeometry(w, d), m); mesh.rotation.x = -Math.PI / 2; mesh.receiveShadow = true;
   if (o.mirror !== false) C.mirror(mesh, o.refl ?? .32, .5);
   // reflets de la salle : capture unique de l'environnement depuis le centre de la glace
   if (C.Q.post) { let done = 0; const crt = new T.WebGLCubeRenderTarget(256, { format: T.RGBAFormat, type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); const cc = new T.CubeCamera(.5, 800, crt);
-    mesh.onBeforeRender = (r, sc) => { if (done++ !== 2) return; mesh.visible = false; cc.position.set(mesh.position.x, mesh.position.y + 1.2, mesh.position.z); sc.add(cc); try { cc.update(r, sc); m.envMap = crt.texture; m.envMapIntensity = .7; m.roughness = .3; m.needsUpdate = true; } catch (e) { } sc.remove(cc); mesh.visible = true; };
+    mesh.onBeforeRender = (r, sc) => { if (done++ !== 2) return; mesh.visible = false; cc.position.set(mesh.position.x, mesh.position.y + 1.2, mesh.position.z); sc.add(cc); try { cc.update(r, sc); m.envMap = crt.texture; m.envMapIntensity = .7; m.roughness = .4; m.needsUpdate = true; } catch (e) { } sc.remove(cc); mesh.visible = true; };
     mesh.userData.cubeRT = crt; }
   return mesh;
 }

@@ -119,6 +119,7 @@ function accView() {
   if (ACC.logged) { const P = ACC.profile, m = P.medals || {}; return `<div class="card" style="margin-top:10px"><div class="h4">Compte en ligne</div><div class="h3">${esc(P.pseudo)}</div><p class="note">Membre depuis le ${new Date(P.since).toLocaleDateString('fr-FR')} · ${P.played} épreuves jouées</p>
     <div class="row" style="gap:16px;margin:10px 0"><span><span class="med g"></span> ${m.g || 0}</span><span><span class="med s"></span> ${m.s || 0}</span><span><span class="med b"></span> ${m.b || 0}</span><span>${COIN} ${P.coins}</span><span>${ACC.owned.size} cosmétiques</span></div>
     <p class="note">Ton pseudo de compte est utilisé en course et en tournoi. Le pays se règle dans Profil.</p><button class="btn g s" data-x="logout">Se déconnecter</button></div>`; }
+  if (C.SANDBOX) return `<div class="card" style="margin-top:10px"><div class="h3">Compte indisponible dans l’aperçu</div><p class="note">Cet aperçu intégré à Claude bloque les connexions vers le serveur des comptes. Tu peux jouer et essayer toutes les tenues ici ; pour te connecter, gagner des pièces et ouvrir des coffres, ouvre le site : <a href="https://paulremont37-commits.github.io/coldshot/" target="_blank" rel="noopener">paulremont37-commits.github.io/coldshot/</a></p></div>`;
   const su = L.auth === 'signup';
   return `<div class="card" style="margin-top:10px"><div class="chips" style="margin-bottom:12px"><button data-x="auth" data-v="login" class="${su ? '' : 'on'}">Connexion</button><button data-x="auth" data-v="signup" class="${su ? 'on' : ''}">Créer un compte</button></div>
     <form id="authF" autocomplete="on"><label class="h4" for="aPs">Pseudo</label><input id="aPs" class="inp" name="username" autocomplete="username" maxlength="16" placeholder="3 à 16 caractères" value="${esc(L.ps || '')}">
@@ -165,7 +166,7 @@ function rebuild() {
   const it = L.tryId && BY_ID[L.tryId]; const look = myLook(it ? { [it.cat]: it.id } : null);
   const cat = CATS.find(c => c.id === L.cat); let kit = cat && cat.kit ? cat.kit : L.kit;
   if (L.cat === 'celeb' || L.cat === 'titre' || L.cat === 'badge' || L.cat === 'banniere') kit = 'none';
-  L.kit = kit; L.a = C.athlete({ kit, look, num: 1 }); W.add(L.a.root); if (L.a.shadowBlob) W.add(L.a.shadowBlob);
+  L.kit = kit; L.a = C.athlete({ kit, look, num: 1 }); L.a.blob = true; W.add(L.a.root); if (L.a.shadowBlob) W.add(L.a.shadowBlob);
   if (L.trail) { W.remove(L.trail); C.disposeTree(L.trail); L.trail = null; }
   if (L.cat === 'trainee') { const tr = look.trail; const n = 140, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), r = U.rng(5); for (let i = 0; i < n; i++) { const a = r() * 6.283, d = .4 + r() * .9; pos.set([Math.cos(a) * d, .05 + r() * .5, Math.sin(a) * d - .3], i * 3); const c = new T.Color(tr.rb ? new T.Color().setHSL(r(), .9, .6) : new T.Color(tr.c[0]).lerp(new T.Color(tr.c[1]), r())); col.set([c.r, c.g, c.b], i * 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); L.trail = new T.Points(g, new T.PointsMaterial({ size: .06, vertexColors: true, transparent: true, opacity: .9, depthWrite: false })); W.add(L.trail); }
 }

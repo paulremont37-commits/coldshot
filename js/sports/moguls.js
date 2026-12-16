@@ -12,7 +12,13 @@ export default {
     const bump = (x, z) => { if (z < 8 || z > L - 6 || Math.abs(z - J1) < 9 || Math.abs(z - J2) < 9) return 0; const row = Math.floor(z / lam), ox = row % 2 ? lam / 2 : 0; return .55 * Math.max(0, Math.sin((z % lam) / lam * Math.PI)) * Math.max(0, Math.cos(((x + ox) / lam) * Math.PI)) ** 2; };
     const kick = z => { for (const j of [J1, J2]) { const u = z - (j - 5); if (u > 0 && u < 5) return u * u * .07; if (u >= 5 && u < 9) return -(u - 5) * 1.5 + 1.75 > 0 ? 0 : 0; } return 0; };
     const h = (x, z) => base(z) + bump(x, z) + kick(z) - (Math.abs(x) > Wd / 2 ? 0 : 0) + (Math.abs(x) > Wd / 2 ? (Math.abs(x) - Wd / 2) * .25 : 0);
-    W.add(C.terrain({ w: 200, d: L + 160, cz: L / 2 + 30, segX: 120, segZ: 260, rep: 8, h, tex: C.TEX.groomed, color: (x, z, y, c) => { const b = bump(x, z); c.setRGB(1 - b * .18, 1 - b * .12, 1); } }));
+    // terrain large (abaissé sous la piste) + piste de bosses fine (0,4 m) : les bosses de 3,6 m étaient « lissées » par un maillage trop grossier
+    // les bords de la piste fine tombent pile sur des lignes du terrain : aucune zone où les deux surfaces se superposent (pas de scintillement)
+    const TW = 200, TD = L + 160, TCZ = L / 2 + 30, gx = TW / 120, gz = TD / 260, z00 = TCZ - TD / 2;
+    const xe = -TW / 2 + Math.ceil((TW / 2 + Wd / 2 + 2) / gx) * gx, zs = z00 + Math.floor((-1 - z00) / gz) * gz, ze = z00 + Math.ceil((L + 4 - z00) / gz) * gz;
+    const inCourse = (x, z) => Math.abs(x) < xe - .01 && z > zs + .01 && z < ze - .01;
+    W.add(C.terrain({ w: TW, d: TD, cz: TCZ, segX: 120, segZ: 260, rep: 8, h: (x, z) => h(x, z) - (inCourse(x, z) ? .7 : 0), tex: C.TEX.groomed }));
+    W.add(C.terrain({ w: 2 * xe, d: ze - zs, cz: (zs + ze) / 2, segX: Math.round(2 * xe / .4), segZ: Math.round((ze - zs) / .4), rep: 6, h, tex: C.TEX.snow, color: (x, z, y, c) => { const b = bump(x, z); c.setRGB(.95 + b * .09, .965 + b * .06, .99 + b * .02); } }));
     { const B = new C.Builder(); for (const j of [J1, J2]) { B.box(4, .06, .3, 0x1f55d6, 0, h(0, j) + .03, j, ang); } for (let z = 5; z < L; z += 8) for (const sd of [-1, 1]) B.box(.1, 1.1, .1, 0xFF3D2E, sd * Wd / 2, h(sd * Wd / 2, z) + .55, z); W.add(B.mesh()); }
     for (const sd of [-1, 1]) { const pts = []; for (let z = 10; z < L; z += .7) for (let r = 0; r < 3; r++) if (rng() < .45) { const x = sd * (Wd / 2 + 3 + r); pts.push([x, h(x, z), z, sd > 0 ? -Math.PI / 2 : Math.PI / 2]); } W.add(C.crowd(pts, CROWD_COLS)); }
     W.add(stands(C, 0, h(0, L + 30), L + 40, Math.PI, 60, 10, CROWD_COLS, { roof: 1 }));

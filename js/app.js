@@ -197,7 +197,7 @@ function podium(o) {
   const nums = [['1', 0, 1.205], ['2', -2.3, .805], ['3', 2.3, .555]]; nums.forEach(([n, x, y]) => { const t = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: C.label(n, 128, 128, 110, null, '#0a0e12'), transparent: true })); t.position.set(x, y / 2, 1.01); W.add(t); });
   const fl = C.terrain({ w: 300, d: 300, seg: 8, h: () => 0 }); W.add(fl);
   const pos = [[0, 1.2], [-2.3, .8], [2.3, .55]];
-  const ath = top.map((e, i) => { const k = kitColors(e.country, 0); const a = C.athlete({ kit: 'none', ...k, num: i + 1, tag: e.name, flag: flagCanvas(e.country, 60, 40), look: e.me ? playerLook() : undefined }); a.isMe = !!e.me; a.root.position.set(pos[i][0], pos[i][1], 0); W.add(a.root); return a; });
+  const ath = top.map((e, i) => { const k = kitColors(e.country, 0); const a = C.athlete({ kit: 'none', ...k, num: i + 1, tag: e.name, flag: flagCanvas(e.country, 60, 40), look: e.me ? playerLook() : undefined }); a.isMe = !!e.me; a.blob = true; a.root.position.set(pos[i][0], pos[i][1], 0); W.add(a.root); return a; });
   // mâts et drapeaux
   const flags = top.map((e, i) => { const x = [0, -2.3, 2.3][i]; const mast = new T.Mesh(new T.CylinderGeometry(.04, .04, 8, 8), C.mat(0xc9d3db, { metalness: .6, roughness: .3 })); mast.position.set(x * 1.6, 4, -4); W.add(mast); const f = C.flagMesh(new T.CanvasTexture(flagCanvas(e.country, 120, 80)), 1.8, 1.2); f.position.set(x * 1.6, 1, -4); W.add(f); return f; });
   const cr = []; for (let r = 0; r < 6; r++) for (let i = 0; i < 40; i++) { const a = -1.1 + i / 39 * 2.2, R = 12 + r * 1.1; cr.push([Math.sin(a) * R, r * .5, Math.cos(a) * R, a + Math.PI]); }

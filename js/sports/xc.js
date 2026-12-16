@@ -42,7 +42,7 @@ export function loopTerrain(C, tr, o = {}) {
 export function trackRibbon(C, tr, o = {}) { // ruban de piste damée (+ traces de classique)
   const N = tr.N, W = o.W || tr.W, P = new Float32Array((N + 1) * 2 * 3), UV = new Float32Array((N + 1) * 2 * 2), idx = [];
   for (let i = 0; i <= N; i++) { const j = i % N, nx = Math.cos(tr.psi[j]), nz = -Math.sin(tr.psi[j]); P.set([tr.x[j] + nx * W / 2, tr.y[j] + .03, tr.z[j] + nz * W / 2, tr.x[j] - nx * W / 2, tr.y[j] + .03, tr.z[j] - nz * W / 2], i * 6); UV.set([0, i * tr.ds / 4, 1, i * tr.ds / 4], i * 4); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(UV, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(UV, 2)); g.setIndex(idx); g.computeVertexNormals(); C.faceUp(g);
   const tex = C.ctex(128, 128, (c, w, h) => { c.fillStyle = '#eef3f8'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { c.fillStyle = `rgba(150,170,195,${y % 6 ? .06 : .13})`; c.fillRect(0, y, w, 1.5); } if (o.classic) for (const cxp of [.22, .32, .68, .78]) { c.fillStyle = 'rgba(120,140,165,.45)'; c.fillRect(cxp * w - 2, 0, 4, h); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(cxp * w + 2, 0, 1, h); } c.fillStyle = 'rgba(120,140,170,.12)'; c.fillRect(0, 0, 4, h); c.fillRect(w - 4, 0, 4, h); }, 'trk' + (o.classic ? 'c' : 's'), true);
   const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: tex, roughness: .82, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; return m;
 }

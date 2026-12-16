@@ -43,9 +43,9 @@ export function slopeMesh(C, S, o = {}) {
   const col = new T.Color();
   for (let j = 0; j < rows; j++) { const z = z0 + j * dz, xc = S.xc(z), w = S.halfW(z); for (let i = 0; i < nc; i++) { const x = xc + us[i], y = S.h(x, z), k = (j * nc + i) * 3; P[k] = x; P[k + 1] = y; P[k + 2] = z; const a = Math.abs(us[i]); if (a < w) { const line = o.line ? o.line(x, z) : 0; col.setRGB(.93 - line * .1, .96 - line * .07, 1); } else col.setRGB(1, 1, 1).lerp(new T.Color(.86, .9, .96), U.clamp((a - w) / 80, 0, .5)); Cc[k] = col.r; Cc[k + 1] = col.g; Cc[k + 2] = col.b; } }
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < nc - 1; i++) { const a = j * nc + i, b = a + nc; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setIndex(idx); g.computeVertexNormals(); C.faceUp(g);
   const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), vertexColors: true, roughness: .78, metalness: 0 });
-  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvec3 wpT=(modelMatrix*vec4(position,1.)).xyz; vec3 wnT=normalize((modelMatrix*vec4(normal,0.)).xyz); vUv=abs(wnT.y)>.6?wpT.xz/9.:(abs(wnT.x)>abs(wnT.z)?wpT.zy/9.:wpT.xy/9.);\n#endif'); };
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvec3 wpT=(modelMatrix*vec4(position,1.)).xyz; vec3 wnT=normalize((modelMatrix*vec4(normal,0.)).xyz); vUv=abs(wnT.y)>.6?wpT.xz/9.:(abs(wnT.x)>abs(wnT.z)?wpT.yz/9.:wpT.yx/9.);\n#endif'); };
   C.glint(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; return mesh;
 }
 

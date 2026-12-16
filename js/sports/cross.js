@@ -37,8 +37,8 @@ export default {
     { const n = CR.L + 1, nc = COLS.length, P = new Float32Array(n * nc * 3), idx = []; const tmp = {};
       for (let i = 0; i < n; i++) { CR.at(i, tmp); const nx = Math.cos(tmp.psi), nz = -Math.sin(tmp.psi), b = bank(i); for (let j = 0; j < nc; j++) { const d = COLS[j]; P.set([tmp.x + nx * d, ribY(tmp.y, b, d), tmp.z + nz * d], (i * nc + j) * 3); } }
       for (let i = 0; i < n - 1; i++) for (let j = 0; j < nc - 1; j++) { const a = i * nc + j, b = a + nc; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvec3 wpT=(modelMatrix*vec4(position,1.)).xyz; vec3 wnT=normalize((modelMatrix*vec4(normal,0.)).xyz); vUv=abs(wnT.y)>.6?wpT.xz/7.:(abs(wnT.x)>abs(wnT.z)?wpT.zy/7.:wpT.xy/7.);\n#endif'); };
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals(); C.faceUp(g);
+      const m = new T.MeshStandardMaterial({ map: C.TEX.groomed(), roughness: .75 }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_UV\nvec3 wpT=(modelMatrix*vec4(position,1.)).xyz; vec3 wnT=normalize((modelMatrix*vec4(normal,0.)).xyz); vUv=abs(wnT.y)>.6?wpT.xz/7.:(abs(wnT.x)>abs(wnT.z)?wpT.yz/7.:wpT.yx/7.);\n#endif'); };
       C.glint(m); const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; W.add(mesh); }
     // terrain, filets, public, arrivée
     const near = (x, z) => { let bi = 0, bd = 1e18; for (let i = 0; i <= CR.L; i += 3) { const d = (CR.X[i] - x) ** 2 + (CR.Z[i] - z) ** 2; if (d < bd) { bd = d; bi = i; } } return [bi, Math.sqrt(bd)]; };
