@@ -14,11 +14,11 @@ export default {
         close(); C.finish({ kind: 'time', entries: ents, note: 'Tirs : fautes par séance' });
       }
     };
-    function close() { removeEventListener('message', onMsg); wrap.hidden = true; fr.src = 'about:blank'; }
+    function close() { removeEventListener('message', onMsg); wrap.hidden = true; fr.onload = null; fr.src = 'about:blank'; try { window.focus(); } catch (e) { } }
     addEventListener('message', onMsg);
     return {
       controls: [], noPause: true, noAutoPause: true, noRender: true,
-      begin() { wrap.hidden = false; fr.src = 'biathlon.html?' + q.toString(); $('#hud').hidden = true; },
+      begin() { wrap.hidden = false; fr.onload = () => { try { fr.focus(); fr.contentWindow.focus(); } catch (e) { } }; fr.src = 'biathlon.html?' + q.toString(); $('#hud').hidden = true; }, // le clavier va directement au biathlon
       update() { }, frame() { },
       dispose() { if (!done) close(); },
     };

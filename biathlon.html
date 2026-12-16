@@ -351,10 +351,11 @@ html.embed #menu{display:none!important}
 <style>
 .ov{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(7,10,14,.74);backdrop-filter:blur(6px);padding:16px}
 .ov.clear{background:linear-gradient(0deg,rgba(7,10,14,.85),rgba(7,10,14,.15) 60%);backdrop-filter:none;align-items:end}
-.box{width:min(680px,100%);background:#0D1319;padding:26px 28px;max-height:94vh;overflow:auto;border-top:4px solid var(--red)}
+.box{width:min(680px,100%);background:#0D1319;padding:26px 28px 0;max-height:94vh;overflow:auto;border-top:4px solid var(--red)}
 .box.wide{width:min(1020px,100%)}
 .box h2{margin:0;font:italic 800 clamp(40px,6.5vw,66px)/.9 var(--fc);text-transform:uppercase}
-.box .acts{margin-top:22px}
+.box .acts{position:sticky;bottom:0;z-index:2;margin:22px -28px 0;padding:14px 28px 22px;background:linear-gradient(180deg,rgba(13,19,25,.85),#0D1319 45%)} /* boutons toujours visibles, même dans un petit panneau */
+@media (max-height:780px),(max-width:700px){.box{padding:18px 20px 0}.box .acts{margin:14px -20px 0;padding:12px 20px 16px}.box h2{font-size:clamp(30px,5.5vw,46px)}.big{gap:8px 22px;margin:10px 0 2px}.big strong{font-size:26px}.big small{font-size:12px}.box .wax .card{min-height:0;padding:10px 14px 10px;gap:4px}.box .wax .card .t{font-size:21px}.box .wax .card p{font-size:13px}.box .note{margin:6px 0 0;font-size:13px}}
 .box .tg{display:inline-block;background:var(--red);color:#fff;font:italic 700 16px var(--fc);text-transform:uppercase;padding:3px 14px;margin-bottom:8px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .big{display:flex;gap:30px;flex-wrap:wrap;margin:16px 0 4px}
 .big div{display:grid}
@@ -1259,6 +1260,7 @@ function prepare(rc){
 }
 const condHtml=()=>`<div><small>Météo</small><strong>${G.wx.name}</strong></div><div><small>Température</small><strong>${G.temp} °C</strong></div><div><small>Neige</small><strong>${G.snow.name}</strong></div><div><small>Vent prévu</small><strong>${G.wind.b<1.5?'faible':G.wind.b<3.5?'modéré':'fort'}</strong></div>`;
 $('#ppGo').onclick=()=>{$('#prep').hidden=true;begin(G.rc)};
+addEventListener('keydown',e=>{if(!$('#prep').hidden&&(e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat){e.preventDefault();$('#ppGo').click()}});
 $('#ppBack').onclick=()=>{$('#prep').hidden=true;toMenu()};
 function begin(rc){
   ambInit();clearRace();G.demo=false;G.rc=rc;G.mp=!!rc.mp;const F=G.F=Object.assign({},FMT[rc.fmt]);if(rc.mp)F.start='mass';
